@@ -42,10 +42,13 @@ h1{color:#fff;font-size:44px;margin:0;line-height:1.1}
   <div id="list"></div>
   <div class="soon">More lessons will appear here.</div>
   <div class="bk">
-    <h3>💾 Move progress to another device</h3>
-    <p>On the old device press <b>Backup</b> and send the code to the new device (WhatsApp, email or AirDrop). On the new device press <b>Restore</b> and paste it.</p>
-    <div class="bkrow"><button id="bkOut">Backup</button><button id="bkIn" class="alt">Restore</button></div>
-    <div id="bkBox"></div>
+    <h3>📥 Get Nadeem’s progress</h3>
+    <p>One tap brings his saved progress (words, XP, lessons) onto this device.</p>
+    <div class="bkrow"><button id="bkGet">Get my progress</button></div>
+    <div class="bkmsg" id="bkGetM"></div>
+    <details style="margin-top:12px"><summary style="cursor:pointer;color:var(--soft);font-size:14px">Advanced: backup code</summary>
+    <div class="bkrow" style="margin-top:8px"><button id="bkOut">Backup</button><button id="bkIn" class="alt">Restore</button></div>
+    <div id="bkBox"></div></details>
   </div>
   <p class="note" id="note"></p>
 </div>
@@ -62,6 +65,13 @@ h1{color:#fff;font-size:44px;margin:0;line-height:1.1}
   const SKIP=/^(arVoice|arRate)$/;
   const box=document.getElementById("bkBox");
   const enc=t=>btoa(unescape(encodeURIComponent(t))),dec=t=>decodeURIComponent(escape(atob(t.trim())));
+  document.getElementById("bkGet").onclick=async()=>{
+    const m=document.getElementById("bkGetM");m.textContent="Loading…";
+    try{const r=await fetch("transfer.json?"+Date.now(),{cache:"no-store"});if(!r.ok)throw 0;const o=await r.json();
+      let n=0;for(const k in o){if(/^(arVoice|arRate)$/.test(k))continue;localStorage.setItem(k,o[k]);n++}
+      m.textContent="Done ✓ Progress loaded. Reloading…";setTimeout(()=>location.reload(),1200)}
+    catch(e){m.textContent="Couldn’t load — check the internet and try again."}
+  };
   document.getElementById("bkOut").onclick=()=>{
     const o={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!SKIP.test(k))o[k]=localStorage.getItem(k)}}catch(e){}
     const code="AS1:"+enc(JSON.stringify(o));
