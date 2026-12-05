@@ -23,6 +23,10 @@ h1{color:#fff;font-size:44px;margin:0;line-height:1.1}
 .card p{margin:2px 0 6px;color:var(--soft);font-size:15px}
 .bar{height:10px;border-radius:8px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--ok)}
 .soon{border:3px dashed rgba(255,255,255,.35);border-radius:22px;padding:18px;color:#fff;text-align:center;opacity:.8}
+.bk{background:var(--paper);border-radius:20px;padding:16px 18px;margin-top:18px}.bk h3{margin:0 0 4px;font-size:20px}.bk p{margin:4px 0 10px;color:var(--soft);font-size:15px}
+.bkrow{display:flex;gap:10px;flex-wrap:wrap}.bk button{font:800 16px Nunito,sans-serif;min-height:46px;border:0;border-radius:14px;padding:0 18px;cursor:pointer;background:var(--bg);color:#fff}.bk button.alt{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.bk textarea{width:100%;min-height:110px;margin-top:10px;border:2px solid var(--line);border-radius:12px;padding:8px;font:13px/1.4 monospace;background:light-dark(#fff,#0b4448);color:var(--ink);word-break:break-all}
+.bkmsg{margin-top:8px;font-weight:800}
 .note{color:#fff;opacity:.75;font-size:14px;margin-top:22px}
 </style>
 </head>
@@ -37,6 +41,12 @@ h1{color:#fff;font-size:44px;margin:0;line-height:1.1}
   <div class="bub" style="margin:-8px 0 16px;display:inline-block">Exam order: 1 → 2 → 3 → 4 → 5</div>
   <div id="list"></div>
   <div class="soon">More lessons will appear here.</div>
+  <div class="bk">
+    <h3>💾 Move progress to another device</h3>
+    <p>On the old device press <b>Backup</b> and send the code to the new device (WhatsApp, email or AirDrop). On the new device press <b>Restore</b> and paste it.</p>
+    <div class="bkrow"><button id="bkOut">Backup</button><button id="bkIn" class="alt">Restore</button></div>
+    <div id="bkBox"></div>
+  </div>
   <p class="note" id="note"></p>
 </div>
 <script>
@@ -49,6 +59,26 @@ h1{color:#fff;font-size:44px;margin:0;line-height:1.1}
     ...[["02","02-ajnihat-altumouh","أجنحة الطموح","Wings of Ambition (poem)"],["03","03-balagha","البلاغة","Rhetoric: real vs imaginary, similes"],["04","04-nahw","قواعد النحو","Grammar: noun & verb sentences"],["05","05-tabeer","التعبير","Writing: 5 linked sentences"]].map(([id,dir,ar,en])=>{const r=get("rev:"+id)||{};return{n:+id,href:`lessons/${dir}/index.html`,ar,en,sub:r.xp?`${r.xp} XP · best ${r.best}%`:"Not started yet",pct:(r.best||0)/100}})
   ];
   document.getElementById("list").innerHTML=LS.map(l=>`<a class="card" href="${l.href}"><div class="num">${l.n}</div><div style="flex:1"><div class="ar">${esc(l.ar)}</div><h2>${esc(l.en)}</h2><p>${esc(l.sub)}</p><div class="bar"><i style="width:${Math.round(l.pct*100)}%"></i></div></div></a>`).join("");
+  const SKIP=/^(arVoice|arRate)$/;
+  const box=document.getElementById("bkBox");
+  const enc=t=>btoa(unescape(encodeURIComponent(t))),dec=t=>decodeURIComponent(escape(atob(t.trim())));
+  document.getElementById("bkOut").onclick=()=>{
+    const o={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!SKIP.test(k))o[k]=localStorage.getItem(k)}}catch(e){}
+    const code="AS1:"+enc(JSON.stringify(o));
+    box.innerHTML=`<textarea id="bkT" readonly></textarea><div class="bkrow" style="margin-top:8px"><button id="bkCopy">Copy code</button><button id="bkShare" class="alt">Share…</button></div><div class="bkmsg" id="bkM"></div>`;
+    const t=document.getElementById("bkT");t.value=code;
+    document.getElementById("bkCopy").onclick=async()=>{try{await navigator.clipboard.writeText(code);document.getElementById("bkM").textContent="Copied ✓ — now paste it into WhatsApp/email to the iPad."}catch(e){t.select();document.getElementById("bkM").textContent="Select the code above and copy it."}};
+    document.getElementById("bkShare").onclick=async()=>{try{await navigator.share({text:code})}catch(e){document.getElementById("bkM").textContent="Sharing isn’t available here — use Copy code."}};
+  };
+  document.getElementById("bkIn").onclick=()=>{
+    box.innerHTML=`<textarea id="bkT" placeholder="Paste the backup code here (starts with AS1:)"></textarea><div class="bkrow" style="margin-top:8px"><button id="bkGo">Restore now</button></div><div class="bkmsg" id="bkM"></div>`;
+    document.getElementById("bkGo").onclick=()=>{
+      const m=document.getElementById("bkM"),v=document.getElementById("bkT").value.trim();
+      try{if(!v.startsWith("AS1:"))throw 0;const o=JSON.parse(dec(v.slice(4)));let n=0;for(const k in o){localStorage.setItem(k,o[k]);n++}
+        m.textContent="Restored ✓ ("+n+" items). Reloading…";setTimeout(()=>location.reload(),1200)}
+      catch(e){m.textContent="That code didn’t work — copy the whole code, starting with AS1:"}
+    };
+  };
   document.getElementById("note").textContent=location.protocol==="file:"?"Tip: open the app with “Arabic Study.exe” so progress is saved to the folder.":location.hostname==="127.0.0.1"?"Progress is saved in progress.json in this folder.":"Progress is saved on this device.";
 }
 </script>
