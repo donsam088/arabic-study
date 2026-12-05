@@ -116,7 +116,7 @@ function mount(el,items,key){
     if(act==="up")return up();
     if(act==="exp"){var x=el.querySelector(".hx-exp");x.innerHTML=x.innerHTML?"":explainHTML(it,null,true);return}
     if(b.dataset.a!==undefined){
-      var ok=b.dataset.a===it.a,fb=el.querySelector(".hx-fb");
+      var ok=b.dataset.a===it.a,fb=el.querySelector(".hx-fb");if(window.STATS)STATS.ans(key,it.q,ok);
       if(ok){b.classList.add("right");fb.innerHTML='<div class="hx-good">✓ Right! <span class="ar">'+esc(it.a)+'</span><br><small>'+esc(it.aen||"")+'</small></div>';setTimeout(up,1400)}
       else{b.classList.add("wrong");var m=meaning(b.dataset.a);fb.innerHTML='<div class="hx-bad">Not this one. '+(m?'This answer means: <b>'+esc(m)+'</b> — it answers a different question.':'')+' Try again, or tap 💡 Explain.</div>'}
       return}

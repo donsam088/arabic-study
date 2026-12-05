@@ -12,16 +12,17 @@ const saveP=()=>{try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}};
 const BIRD='<svg class="bird" viewBox="0 0 120 120" aria-hidden="true"><ellipse cx="60" cy="114" rx="30" ry="5" fill="rgba(0,0,0,.18)"/><path d="M78 92 L104 112 L92 90Z" fill="#2f7fd6"/><ellipse cx="60" cy="78" rx="30" ry="32" fill="#43b05c"/><ellipse cx="72" cy="82" rx="16" ry="22" fill="#2f8f47"/><circle cx="56" cy="42" r="24" fill="#ff7a3d"/><circle cx="48" cy="38" r="8" fill="#fff"/><circle cx="46" cy="38" r="4.5" fill="#1d2a2b"/><circle cx="45" cy="36.5" r="1.5" fill="#fff"/><path d="M34 44 Q24 50 34 56 Q40 52 38 46Z" fill="#e83f2f"/></svg>';
 
 /* ---------- page shell ---------- */
-const tabs=[["learn","Learn"],["qa","Questions"],["duo","Duolingo"]];
+const tabs=[];if(L.learn&&L.learn.length)tabs.push(["learn","Learn"]);tabs.push(["qa","Questions"],["duo","Duolingo"]);
+const calm=()=>window.STATS&&STATS.calm();
 if(L.writing)tabs.push(["write","Write"]);
 document.body.innerHTML=`<div class="wrap">
 <header><a href="../../index.html" class="en">← All lessons</a><h1>${esc(L.ar)}</h1><p class="sub en">${esc(L.en)}</p></header>
 <nav class="tabs" role="tablist">${tabs.map(([k,t],i)=>`<button role="tab" data-v="${k}" aria-selected="${i===0}"><span class="en">${t}</span></button>`).join("")}</nav>
-<section id="v-learn"><div class="tipb"><span class="ic">🔊</span><span><b>Listen first, then check</b>Go one step at a time: press Listen, read along, then Check yourself. Tap any Arabic word to hear it.</span></div>
+<section id="v-learn" ${L.learn&&L.learn.length?"":"hidden"}><div class="tipb"><span class="ic">🔊</span><span><b>Listen first, then check</b>Go one step at a time: press Listen, read along, then Check yourself. Tap any Arabic word to hear it.</span></div>
 <div class="coach" id="coach"></div>
 ${L.learn.map((c,k)=>`<div class="paper lstep" data-k="${k}"><h2 class="en">${c.h}</h2>${c.body}${c.tip?`<div class="tipb" style="margin:12px 0 0"><span class="ic">💡</span><span>${c.tip}</span></div>`:""}</div>`).join("")}
 <div class="paper en" id="ldone" style="text-align:center"><b>All steps done?</b> Go to <b>Questions</b>, then <b>Duolingo</b>.</div></section>
-<section id="v-qa" hidden><div class="tipb"><span class="ic">👨‍🏫</span><span><b>Be the teacher</b>Say each answer out loud — explain it to Mum or Dad in English, then in Arabic.</span></div>
+<section id="v-qa" ${L.learn&&L.learn.length?"hidden":""}><div class="tipb"><span class="ic">👨‍🏫</span><span><b>Be the teacher</b>Say each answer out loud — explain it to Mum or Dad in English, then in Arabic.</span></div>
 <div id="hx"></div></section>
 <section id="v-duo" hidden><div class="tipb"><span class="ic">⏱️</span><span><b>Little and often</b>One or two sets a day beats many in one night. Read the answer out loud each time.</span></div>
  <div class="stats"><span class="stat">⚡ <span id="sxp">0</span> XP</span><span class="stat">🏆 Best <span id="sbest">0</span>%</span></div>
@@ -60,6 +61,8 @@ let S=null;
 const start=si=>{
   const src=si<0?allItems:L.sets[si].items;
   const q=shuf(src).slice(0,12).map(x=>Object.assign({},x,{opts:x.opts&&shuf(x.opts),tiles:x.k==="build"?shuf([...x.ans.split(" "),...(x.extra?x.extra.split(" "):[])]):null}));
+  const sp=shuf(src.filter(x=>x.k==="mc"&&/mean/i.test(x.p||"")&&!/^[\x00-\x7F]/.test(x.big)&&x.big.split(" ").length<=3)).slice(0,2);
+  sp.forEach((x,k)=>q.splice(Math.min(q.length,3+k*4),0,{k:"speak",p:"Say it out loud 🎤",big:x.big,ans:x.big}));
   S={si,q,i:0,h:5,ok:0,n:0,mode:"check"};LZ.hidden=false;document.body.style.overflow="hidden";show();
 };
 const close=()=>{LZ.hidden=true;document.body.style.overflow="";S=null;renderSets()};
@@ -69,11 +72,14 @@ const show=()=>{
   if(S.i>=S.q.length)return end(true);
   const e=S.q[S.i];S.sel=null;S.mode="check";
   document.getElementById("lbar").style.width=(S.i/S.q.length*100)+"%";
-  document.getElementById("lh").textContent="❤ "+S.h;
+  document.getElementById("lh").textContent=calm()?"😌 Calm":"❤ "+S.h;
   setBot("","","Check",false);
   const arBig=!/^[\x00-\x7F]/.test(e.big);
   const hasH=window.HELP&&arBig&&HELP.has(e.big);
   let h=`<div class="p en">${esc(e.p)}${hasH?` <button class="hbtn" data-help="1">💡 Explain</button>`:""}</div><div class="hbox" id="hbox"></div><div class="big ${arBig?"ar":"en"}">${esc(e.big)}${arBig?`<button class="spk" data-s="${esc(e.big)}" aria-label="Listen">🔊</button>`:""}</div>`;
+  if(e.k==="speak"){h=`<div class="p en">${esc(e.p)}</div><div class="big ar">${esc(e.big)}</div><div id="spkHere"></div>`;LB.innerHTML=h;LB.scrollTop=0;
+    if(window.SPEAK)SPEAK.mount(document.getElementById("spkHere"),e.big,ok=>{S.sel=ok?"ok":"no";CHK.disabled=false;if(ok)CHK.click()});else{S.sel="ok";CHK.disabled=false}
+    setBot("","",`Skip`,true);S.sel="skip";return}
   if(e.k==="mc")h+=`<div class="tiles">${e.opts.map(o=>`<button class="tile ${/^[\x00-\x7F]/.test(o)?"en":"ar"}" data-o="${esc(o)}">${esc(o)}</button>`).join("")}</div>`;
   else h+=`<div class="ansrow ar" id="ansrow"></div><div class="bank ar" id="bank">${e.tiles.map(t=>`<button class="tile">${esc(t)}</button>`).join("")}</div>`;
   LB.innerHTML=h;LB.scrollTop=0;
@@ -84,6 +90,7 @@ LB.addEventListener("click",ev=>{
   if(b.dataset.s){say(b.dataset.s);return}
   if(b.dataset.help){const x=document.getElementById("hbox");x.innerHTML=x.innerHTML?"":HELP.explain(e.big);return}
   if(b.closest(".hbox"))return;
+  if(e.k==="speak")return;
   if(e.k==="mc"){LB.querySelectorAll(".tile").forEach(t=>t.classList.toggle("sel",t===b));S.sel=b.dataset.o;CHK.disabled=false}
   else{const row=document.getElementById("ansrow"),bank=document.getElementById("bank");(b.parentElement===bank?row:bank).appendChild(b);say(b.textContent);CHK.disabled=!row.children.length}
 });
@@ -94,13 +101,15 @@ CHK.onclick=()=>{
   if(S.mode==="dead")return end(false);
   if(S.mode==="next"){S.i++;return show()}
   const e=S.q[S.i];
+  if(e.k==="speak"){if(S.sel==="ok"){beep(true);setBot("ok",'<span class="en">Great speaking! 🎤</span>',"Continue",true)}else setBot("",'<span class="en">Okay — keep practising this word.</span>',"Continue",true);S.mode="next";return}
   const got=e.k==="build"?[...document.getElementById("ansrow").children].map(t=>t.textContent).join(" "):S.sel;
   const norm=x=>String(x).replace(/[.،؟!]/g,"").replace(/\s+/g," ").trim();
   const ok=e.k==="build"?norm(got)===norm(e.ans):got===e.ans;S.n++;
+  if(window.STATS)STATS.ans(L.id,e.big,ok);
   const why=e.why?`<span class="why">${esc(e.why)}</span>`:"";
   if(ok){S.ok++;beep(true);setBot("ok",`<span class="en">${praise[Math.floor(Math.random()*praise.length)]}</span>${why}`,"Continue",true);S.mode="next"}
-  else{beep(false);S.h--;S.q.push(Object.assign({},e,{opts:e.opts&&shuf(e.opts),tiles:e.tiles&&shuf(e.tiles)}));
-    document.getElementById("lh").textContent="❤ "+S.h;
+  else{beep(false);if(!calm())S.h--;S.q.push(Object.assign({},e,{opts:e.opts&&shuf(e.opts),tiles:e.tiles&&shuf(e.tiles)}));
+    document.getElementById("lh").textContent=calm()?"😌 Calm":"❤ "+S.h;
     const mm=window.HELP&&S.sel?HELP.meaning(S.sel):"";setBot("bad",`<span class="en">Correct answer:</span><small class="ar">${esc(e.ans)}</small>${why}${mm?`<span class="why">You chose an answer that means: “${esc(mm)}”</span>`:""}`,"Continue",true);
     S.mode=S.h<=0?"dead":"next"}
 };
@@ -119,6 +128,7 @@ const end=win=>{
 
 /* ---------- Learn coach: one step at a time, listen, check, tick ---------- */
 {
+if(!L.learn||!L.learn.length){}else{
 const steps=[...document.querySelectorAll(".lstep")],coach=document.getElementById("coach"),ldone=document.getElementById("ldone");
 if(!P.learn)P.learn=[];
 let li=0,all=false,q=null;
@@ -154,9 +164,10 @@ document.getElementById("v-learn").addEventListener("click",e=>{
     else{beep(false);b.classList.add("wrong");setTimeout(()=>b.classList.remove("wrong"),600)}}
 });
 render();
-}
+}}
 
 if(window.HELP)HELP.mount(document.getElementById("hx"),L.qa,"help:"+L.id);
+if(L.startTab){const t=document.querySelector(`.tabs button[data-v="${L.startTab}"]`);if(t)t.click()}
 /* ---------- Writing ---------- */
 if(L.writing){
   const W=L.writing,DK=KEY+":draft",el=document.getElementById("v-write");

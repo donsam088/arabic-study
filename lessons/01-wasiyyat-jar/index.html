@@ -5,12 +5,13 @@
 <script src="../../sync.js"></script>
 <script src="../../pwa.js"></script>
 <script src="../../voice.js"></script>
+<script src="../../stats.js"></script>
 <script src="../../help.js"></script>
+<script src="../../speak.js"></script>
 <script src="help-data.js"></script>
+<link rel="stylesheet" href="../../fonts/fonts.css">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>كلمات وصية الجار</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;700;800&family=Nunito:wght@500;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: warm, playful, clear for a 10-year-old.
    IDEA: a neighbourhood street — each word is a door you knock on.
@@ -638,7 +639,8 @@ const gen=li=>{
   if(g!==undefined){const w=W[g];ex.push({k:"mc",p:"Pick the opposite (ضد)",big:w.a,ar:1,ans:w.op,opts:shuf([w.op,...uniq(shuf(W.filter(o=>o.op&&o!==w).map(o=>o.op))).slice(0,3)])})}
   SB.filter(b=>b[0]===li).forEach(b=>ex.push({k:"build",p:"Build the sentence in Arabic",big:b[1],enb:1,ans:b[2],tiles:shuf([...b[2].split(" "),...b[3].split(" ")])}));
   const first=ex.shift();
-  return [first,{k:"match",ws},...shuf(ex)];
+  const rest=shuf(ex);rest.splice(3,0,{k:"speak",p:"Say it out loud 🎤",big:W[ws[1]].a,ans:W[ws[1]].a});
+  return [first,{k:"match",ws},...rest];
 };
 let ST={xp:0,streak:0,last:"",day:"",dxp:0,done:[]};
 try{ST=Object.assign(ST,JSON.parse(localStorage.getItem("jarLearn")||"{}"))}catch(e){}
@@ -670,8 +672,11 @@ const showL=()=>{
   if(S.i>=S.q.length)return endL(true);
   const e=S.q[S.i];S.sel=null;S.mode="check";
   document.getElementById("lbar").style.width=(S.i/S.q.length*100)+"%";
-  document.getElementById("lh").textContent="❤ "+S.h;
+  document.getElementById("lh").textContent=(window.STATS&&STATS.calm())?"😌 Calm":"❤ "+S.h;
   setBot("","","Check",false);
+  if(e.k==="speak"){LB.innerHTML=`<div class="p en">${esc(e.p)}</div><div class="big">${esc(e.big)}</div><div id="spkHere"></div>`;
+    S.sel="skip";setBot("","","Skip",true);
+    if(window.SPEAK)SPEAK.mount(document.getElementById("spkHere"),e.big,ok=>{S.sel=ok?"ok":"no";if(ok)CHK.click()});return}
   const hasH=window.HELP&&e.big&&!/^[\x00-\x7F]/.test(e.big)&&HELP.has(e.big)&&(e.k==="mc"||e.k==="build");
   let h=`<div class="p en">${esc(e.p)}${hasH?` <button class="hbtn" data-help="1">💡 Explain</button>`:""}</div><div class="hbox" id="hbox"></div>`;
   if(e.k==="mc"){
@@ -712,11 +717,12 @@ CHK.onclick=()=>{
   if(!S)return;
   if(S.mode==="next"){S.i++;return showL()}
   const e=S.q[S.i];
+  if(e.k==="speak"){if(S.sel==="ok"){beep(true);setBot("ok",'<span class="en">Great speaking! 🎤</span>',"Continue",true)}else setBot("",'<span class="en">Okay — keep practising this word.</span>',"Continue",true);S.mode="next";return}
   const got=e.k==="build"?[...document.getElementById("ansrow").children].map(t=>t.textContent).join(" "):S.sel;
-  const ok=got===e.ans;S.n++;
+  const ok=got===e.ans;S.n++;if(window.STATS)STATS.ans("01",e.big||e.say,ok);
   if(ok){S.ok++;beep(true);setBot("ok",`<span class="en">${praise[Math.floor(Math.random()*praise.length)]}</span>`,"Continue",true)}
-  else{beep(false);S.h--;S.q.push(Object.assign({},e,{opts:e.opts&&shuf(e.opts),tiles:e.tiles&&shuf(e.tiles)}));
-    document.getElementById("lh").textContent="❤ "+S.h;
+  else{beep(false);if(!(window.STATS&&STATS.calm()))S.h--;S.q.push(Object.assign({},e,{opts:e.opts&&shuf(e.opts),tiles:e.tiles&&shuf(e.tiles)}));
+    document.getElementById("lh").textContent=(window.STATS&&STATS.calm())?"😌 Calm":"❤ "+S.h;
     const mm=window.HELP&&S.sel?HELP.meaning(S.sel):"";setBot("bad",`<span class="en">Correct answer:</span><small>${esc(e.ans)}</small>${mm?`<small class="en" style="font-weight:600;color:var(--soft)">You chose an answer that means: “${esc(mm)}”</small>`:""}`,"Continue",true)}
   S.mode="next";
   if(S.h<=0){S.mode="dead";CHK.onclickDead=1}
@@ -772,12 +778,12 @@ const renderGuide=()=>{
   if(gs>=1&&gs<=5)body+=`<p style="font-weight:700">Listen → read the English → tap the yellow words: ${n?`<b style="color:var(--acc)">${n} left</b> <span class="ar" style="color:var(--acc)">(${todo().map(b=>b.textContent).join("، ")})</span>`:'<b style="color:var(--ok)">done ✓</b>'}</p>`;
   if(needQ)body+=`<div class="sq" id="sq"></div>`;
   if(gs>=1&&gs<=5&&SP.has(gs))body+=`<p style="color:var(--ok);font-weight:800;margin:4px 0">Part ${gs} passed ✓</p>`;
-  body+=`<div class="row">${gs>0?'<button class="btn alt" id="gBack">Back</button>':"<span></span>"}${gs>=1&&gs<=5?'<button class="btn" id="gListen">Listen</button>':""}${gs<6?`<button class="btn good" id="gNext" ${n||needQ?'disabled style="opacity:.5"':''}>${gs===0?"Start":"Next"}</button>`:'<button class="btn good" id="gDuo">Go to Duolingo</button>'}</div>`;
+  body+=`<div class="row">${gs>0?'<button class="btn alt" id="gBack">Back</button>':"<span></span>"}${gs>=1&&gs<=5?'<button class="btn" id="gListen">Listen</button><button class="btn" id="gRead" style="background:#2f7fd6">🐢 Read with me</button>':""}${gs<6?`<button class="btn good" id="gNext" ${n||needQ?'disabled style="opacity:.5"':''}>${gs===0?"Start":"Next"}</button>`:'<button class="btn good" id="gDuo">Go to Duolingo</button>'}</div>`;
   body+=`<div class="row" style="margin-top:4px">${n||needQ?'<button class="skip" id="gSkip">skip this step</button>':"<span></span>"}<button class="skip" id="gOff">free reading</button></div>`;
   GD.innerHTML=body;
   if(needQ)sqRender();
 };
-const goStep=k=>{gs=Math.max(0,Math.min(6,k));renderGuide();const f=PS[gs-1];if(f)f.scrollIntoView({behavior:"smooth",block:"center"});else GD.scrollIntoView({behavior:"smooth",block:"start"})};
+const goStep=k=>{if(window.stopSay)stopSay();gs=Math.max(0,Math.min(6,k));renderGuide();const f=PS[gs-1];if(f)f.scrollIntoView({behavior:"smooth",block:"center"});else GD.scrollIntoView({behavior:"smooth",block:"start"})};
 GD.addEventListener("click",e=>{
   const b=e.target.closest("button");if(!b)return;
   if(b.dataset.sq!==undefined){const q=SQS.qs[SQS.k];
@@ -787,6 +793,7 @@ GD.addEventListener("click",e=>{
     return}
   if(b.id==="gNext"||b.id==="gSkip")goStep(gs+1);
   if(b.id==="gBack")goStep(gs-1);
+  if(b.id==="gRead"){const t=[...PS[gs-1].childNodes].map(x=>x.textContent).join(" ");b.textContent="🐢 Repeat after me…";window.readWithMe?readWithMe(t,i=>{if(i<0)b.textContent="🐢 Read with me"}):say(t);return}
   if(b.id==="gListen")say([...PS[gs-1].childNodes].map(x=>x.textContent).join(" "));
   if(b.id==="gOff"){guided=false;renderGuide()}
   if(b.id==="gOn"){guided=true;goStep(0)}

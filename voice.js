@@ -20,7 +20,7 @@
     paint();
   }
   if(!NO)S.onvoiceschanged=load;load();setTimeout(load,800);
-  function utt(t,lang){if(NO)return {};var u=new SpeechSynthesisUtterance(t);var v=lang==="ar"?ar:en;if(v){u.voice=v;u.lang=v.lang}else u.lang=lang==="ar"?"ar-SA":"en-GB";u.rate=lang==="ar"?rate:Math.min(1,rate+0.15);return u}
+  function utt(t,lang){if(NO)return {};var u=new SpeechSynthesisUtterance(t);var v=lang==="ar"?ar:en;if(v){u.voice=v;u.lang=v.lang}else u.lang=lang==="ar"?"ar-SA":"en-GB";var r=(window.STATS&&STATS.calm())?Math.min(rate,0.62):rate;u.rate=lang==="ar"?r:Math.min(1,r+0.15);return u}
   window.arSay=function(t){try{S.cancel();S.speak(utt(t,"ar"))}catch(e){}};
   function split(t){var out=[],re=/([؀-ۿﷺ][؀-ۿﷺ\s،؛؟«»\-–—:0-9٠-٩]*)|([^؀-ۿﷺ]+)/g,m;
     while((m=re.exec(t))){var s=(m[0]||"").replace(/[→←·•|=+]/g," ").trim();if(!s||!/[\w؀-ۿ]/.test(s))continue;out.push([m[1]?"ar":"en",s])}return out}
@@ -28,7 +28,15 @@
     var t=typeof x==="string"?x:x.innerText;S.cancel();var parts=split(t);
     parts.forEach(function(p,i){var u=utt(p[1],p[0]);if(i===parts.length-1&&done)u.onend=done;S.speak(u)});
   };
-  window.stopSay=function(){S.cancel()};
+  window.stopSay=function(){S.cancel();RW=null};
+  /* Read with me: says a text in small chunks with a pause after each, so he can repeat */
+  var RW=null;
+  window.readWithMe=function(text,onChunk){
+    S.cancel();var parts=String(text).split(/[.،؟!:؛«»]+/).map(function(x){return x.trim()}).filter(function(x){return /[\u0600-\u06FF]/.test(x)});
+    var id={};RW=id;var i=0;
+    (function next(){if(RW!==id||i>=parts.length){if(onChunk&&RW===id)onChunk(-1);return}
+      if(onChunk)onChunk(i,parts[i]);var u=utt(parts[i],"ar");u.onend=function(){setTimeout(next,2600)};i++;S.speak(u)})();
+  };
 
   /* tap any Arabic example to hear it */
   var SEL=".forms div,.chip,.pt,.tbl td,.sign .ex,.rule .big-ar,.rule p.ar,.ans,.kind b,.fam,.sfx .eq,td.ar,.ar.big-ar";

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<script src="../../sync.js"></script>
+<script src="../../pwa.js"></script>
+<link rel="stylesheet" href="../../fonts/fonts.css">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Review all</title>
+<link rel="stylesheet" href="../../engine/engine.css">
+<script src="../../voice.js"></script>
+<script src="../../stats.js"></script>
+<script src="../../help.js"></script>
+<script src="../../speak.js"></script>
+</head>
+<body>
+<p style="color:#fff;font:700 18px Nunito,sans-serif;text-align:center;padding:40px">Loading all lessons…</p>
+<script>
+/* Review all: mixes every lesson. "Weak items" = things answered wrong more often than right. */
+{
+const LESSONS=["02-ajnihat-altumouh","03-balagha","04-nahw","05-tabeer"];
+const shuf=a=>a.map(v=>[Math.random(),v]).sort((p,q)=>p[0]-q[0]).map(p=>p[1]);
+const load=src=>fetch(src).then(r=>r.text());
+Promise.all([load("../01-wasiyyat-jar/words.js"),load("../01-wasiyyat-jar/help-data.js"),...LESSONS.map(d=>load("../"+d+"/data.js"))]).then(t=>{
+  const W1=new Function(t[0]+";return W1")(),QA1=new Function(t[1]+";return QA1")();
+  const Ls=t.slice(2).map(x=>new Function(x+";return L")());
+  const words=W1.map((w,i)=>({k:"mc",p:"What does this mean?",big:w.a,opts:shuf([w.e,...shuf(W1.filter((_,j)=>j!==i)).slice(0,2).map(o=>o.e)]),ans:w.e}));
+  W1.filter(w=>w.op).forEach(w=>words.push({k:"mc",p:"Pick the opposite (ضد)",big:w.a,opts:shuf([w.op,...shuf(W1.filter(o=>o.op&&o!==w)).slice(0,2).map(o=>o.op)]),ans:w.op}));
+  const allQA=[...QA1,...Ls.flatMap(l=>l.qa)];
+  const exam=allQA.map(q=>{const same=allQA.filter(x=>x!==q&&x.a!==q.a&&x.tag===q.tag);const pool=same.length>=2?same:allQA.filter(x=>x!==q&&x.a!==q.a);
+    return {k:"mc",p:"Choose the correct answer",big:q.q,opts:shuf([q.a,...shuf(pool).slice(0,2).map(x=>x.a)]),ans:q.a,why:q.aen||""}});
+  const lessonItems=Ls.flatMap(l=>l.sets.flatMap(s=>s.items));
+  const everything=[...words,...exam,...lessonItems];
+  const weakSet=new Set(window.STATS?STATS.weak():[]);
+  const weak=everything.filter(x=>weakSet.has(STATS.norm(x.big)));
+  const sets=[];
+  if(weak.length)sets.push({name:"كلماتي الصعبة",en:`My tricky ones (${weak.length})`,items:weak});
+  sets.push({name:"كلمات الدرس الأول",en:"Lesson 1 words",items:words},{name:"أسئلة الامتحان",en:"Exam questions — all lessons",items:exam},{name:"النحو والبلاغة",en:"Grammar & rhetoric",items:Ls.filter(l=>l.id==="03"||l.id==="04").flatMap(l=>l.sets.flatMap(s=>s.items))});
+  window.L={id:"rv",ar:"مراجعة شاملة",en:"Review all lessons — keep old lessons fresh",learn:[],qa:allQA,sets,startTab:"duo"};
+  const sc=document.createElement("script");sc.src="../../engine/engine.js";document.body.appendChild(sc);
+}).catch(()=>{document.body.innerHTML='<p style="color:#fff;font:700 18px Nunito,sans-serif;text-align:center;padding:40px">Couldn’t load the lessons. Go back and try again.</p>'});
+}
+</script>
+</body>
+</html>
