@@ -66,10 +66,10 @@ h1{color:#fff;font-size:44px;margin:0;line-height:1.1}
   <div class="bk" id="rep"></div>
 
   <div class="bk">
-    <h3>📥 Get Nadeem’s progress</h3>
-    <p>One tap brings his saved progress (words, XP, lessons) onto this device.</p>
-    <div class="bkrow"><button id="bkGet">Get my progress</button></div>
-    <div class="bkmsg" id="bkGetM"></div>
+    <h3>🔄 Move Nadeem’s progress</h3>
+    <p>Finished on one device? Tap <b>Send my progress</b> there and send the file to the other device (AirDrop, WhatsApp or email). On the other device tap <b>Open progress file</b>. Progress is <b>added together</b>, nothing is lost.</p>
+    <div class="bkrow"><button id="pxOut">📤 Send my progress</button><label class="pick alt" style="cursor:pointer">📥 Open progress file<input type="file" id="pxIn" accept=".txt,.json,text/plain,application/json" hidden></label></div>
+    <div class="bkmsg" id="pxM"></div>
     <details style="margin-top:12px"><summary style="cursor:pointer;color:var(--soft);font-size:14px">Advanced: backup code</summary>
     <div class="bkrow" style="margin-top:8px"><button id="bkOut">Backup</button><button id="bkIn" class="alt">Restore</button></div>
     <div id="bkBox"></div></details>
@@ -123,13 +123,30 @@ h1{color:#fff;font-size:44px;margin:0;line-height:1.1}
     document.getElementById("repShare").onclick=async()=>{const txt=lines.join("\n"),m=document.getElementById("repM");
       try{await navigator.share({title:"Arabic Study report",text:txt})}catch(e){try{await navigator.clipboard.writeText(txt);m.textContent="Copied ✓ — paste it into WhatsApp."}catch(x){m.textContent=txt}}};
   }
-  document.getElementById("bkGet").onclick=async()=>{
-    const m=document.getElementById("bkGetM");m.textContent="Loading…";
-    try{const r=await fetch("transfer.json?"+Date.now(),{cache:"no-store"});if(!r.ok)throw 0;const o=await r.json();
-      let n=0;for(const k in o){if(/^(arVoice|arRate)$/.test(k))continue;localStorage.setItem(k,o[k]);n++}
-      m.textContent="Done ✓ Progress loaded. Reloading…";setTimeout(()=>location.reload(),1200)}
-    catch(e){m.textContent="Couldn’t load — check the internet and try again."}
+  /* Move progress: send a file, open a file, merge (never lose anything) */
+  const SKIPM=/^(arVoice|arRate|calm)$/;
+  const snap=()=>{const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!SKIP.test(k))o[k]=localStorage.getItem(k)}return o};
+  const mg=(a,b)=>{if(Array.isArray(a)&&Array.isArray(b)){const seen=new Set(a.map(x=>JSON.stringify(x)));const r=a.slice();b.forEach(x=>{const j=JSON.stringify(x);if(!seen.has(j)){seen.add(j);r.push(x)}});return r}
+    if(a&&b&&typeof a==="object"&&typeof b==="object"){const r=Object.assign({},a);for(const k in b)r[k]=k in a?mg(a[k],b[k]):b[k];return r}
+    if(typeof a==="number"&&typeof b==="number")return Math.max(a,b);return b==null?a:b};
+  const mergeIn=o=>{let n=0;for(const k in o){if(SKIPM.test(k))continue;const cur=localStorage.getItem(k);let v=o[k];
+      if(cur!=null){try{v=JSON.stringify(mg(JSON.parse(cur),JSON.parse(o[k])))}catch(e){v=o[k]}}
+      if(v!==cur){localStorage.setItem(k,v);n++}}return n};
+  const pxM=document.getElementById("pxM");
+  document.getElementById("pxOut").onclick=async()=>{
+    const d=new Date(),stamp=d.toISOString().slice(0,10);
+    const txt=JSON.stringify({app:"arabic-study",v:1,at:d.toISOString(),data:snap()});
+    const f=new File([txt],`Nadeem-progress-${stamp}.txt`,{type:"text/plain"});
+    try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:"Nadeem’s Arabic progress"});pxM.textContent="Sent ✓ Now open it on the other device.";return}}
+    catch(e){if(e&&e.name==="AbortError"){pxM.textContent="Not sent — tap again when ready.";return}}
+    const u=URL.createObjectURL(f),a=document.createElement("a");a.href=u;a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);
+    pxM.textContent="Saved ✓ "+f.name+" (in Downloads). Send it to the other device.";
   };
+  document.getElementById("pxIn").onchange=async e=>{const f=e.target.files[0];if(!f)return;
+    try{let o=JSON.parse(await f.text());if(o&&o.data&&o.app==="arabic-study")o=o.data;
+      const n=mergeIn(o);pxM.textContent=n?`Done ✓ Progress added (${n} parts updated). Reloading…`:"Already up to date ✓";if(n)setTimeout(()=>location.reload(),1300)}
+    catch(x){pxM.textContent="That file didn’t work — choose the Nadeem-progress file."}
+    e.target.value=""};
   document.getElementById("bkOut").onclick=()=>{
     const o={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!SKIP.test(k))o[k]=localStorage.getItem(k)}}catch(e){}
     const code="AS1:"+enc(JSON.stringify(o));
