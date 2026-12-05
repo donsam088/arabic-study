@@ -10,13 +10,13 @@
   var S=NO?{getVoices:function(){return[]},cancel:function(){},speak:function(){}}:window.speechSynthesis,AR=[],EN=[],ar=null,en=null,rate=0.8;
   var PREF=["Hamed","Zariyah","Shakir","Salma","Fahed","Moaz","Amina","Hoda","Naayf","Majed","Maged","Tarik","Laila","Mariam","Google العربية"];
   try{rate=parseFloat(localStorage.getItem("arRate"))||0.9}catch(e){}
-  function score(v){var n=v.name,s=0;if(/natural|online|neural|enhanced|premium/i.test(n))s+=10;PREF.forEach(function(p,i){if(n.indexOf(p)>=0)s+=20-i/2});if(/SA|KW|AE|EG/.test(v.lang))s+=2;return s}
+  function score(v){var n=v.name+" "+(v.voiceURI||""),s=0;if(/premium/i.test(n))s+=30;else if(/enhanced|natural|online|neural/i.test(n))s+=20;if(/compact/i.test(n))s-=10;PREF.forEach(function(p,i){if(n.indexOf(p)>=0)s+=20-i/2});if(/SA|KW|AE|EG/.test(v.lang))s+=2;return s}
   function load(){
     var all=S.getVoices();
     AR=all.filter(function(v){return /^ar/i.test(v.lang)}).sort(function(a,b){return score(b)-score(a)});
     EN=all.filter(function(v){return /^en/i.test(v.lang)}).sort(function(a,b){return score(b)-score(a)});
     var saved;try{saved=localStorage.getItem("arVoice")}catch(e){}
-    ar=AR.filter(function(v){return v.name===saved})[0]||AR[0]||null;
+    ar=AR.filter(function(v){return (v.voiceURI||v.name)===saved})[0]||AR[0]||null;
     en=EN.filter(function(v){return /GB|US/.test(v.lang)})[0]||EN[0]||null;
     paint();
   }
@@ -70,11 +70,11 @@
   function openPan(){
     if(pan){pan.remove();pan=null;return}
     pan=document.createElement("div");pan.className="vpan";
-    pan.innerHTML='<h3>Arabic voice</h3>'+(AR.length?'<label>Voice<select id="vsel">'+AR.map(function(v){return '<option'+(ar&&v.name===ar.name?" selected":"")+'>'+v.name.replace(/[<>&]/g,"")+'</option>'}).join("")+'</select></label>':"")+
+    pan.innerHTML='<h3>Arabic voice</h3>'+(AR.length?'<label>Voice<select id="vsel">'+AR.map(function(v){return '<option value="'+(v.voiceURI||v.name).replace(/["<>&]/g,"")+'"'+(ar&&v===ar?" selected":"")+'>'+v.name.replace(/[<>&]/g,"")+(/premium/i.test(v.voiceURI||"")?" — Premium ⭐":/enhanced/i.test(v.voiceURI||"")?" — Enhanced":/compact/i.test(v.voiceURI||"")?" — basic":"")+'</option>'}).join("")+'</select></label>':"")+
       '<label>Speed <input id="vrate" type="range" min="0.5" max="1.1" step="0.05" value="'+rate+'"></label>'+help()+
       '<div class="row"><button id="vtest">Test: أهلًا وسهلًا يا بطل</button><button class="alt" id="vclose">Close</button></div>';
     document.body.appendChild(pan);
-    var sel=pan.querySelector("#vsel");if(sel)sel.onchange=function(){ar=AR.filter(function(v){return v.name===sel.value})[0]||ar;try{localStorage.setItem("arVoice",ar.name)}catch(e){};window.arSay("مرحبًا")};
+    var sel=pan.querySelector("#vsel");if(sel)sel.onchange=function(){ar=AR.filter(function(v){return (v.voiceURI||v.name)===sel.value})[0]||ar;try{localStorage.setItem("arVoice",ar.voiceURI||ar.name)}catch(e){};window.arSay("مرحبًا")};
     pan.querySelector("#vrate").oninput=function(e){rate=parseFloat(e.target.value);try{localStorage.setItem("arRate",rate)}catch(x){}};
     pan.querySelector("#vtest").onclick=function(){window.arSay("أهلًا وسهلًا يا بطل")};
     pan.querySelector("#vclose").onclick=openPan;
