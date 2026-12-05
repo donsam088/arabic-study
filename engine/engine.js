@@ -12,15 +12,15 @@ const saveP=()=>{try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}};
 const BIRD='<svg class="bird" viewBox="0 0 120 120" aria-hidden="true"><ellipse cx="60" cy="114" rx="30" ry="5" fill="rgba(0,0,0,.18)"/><path d="M78 92 L104 112 L92 90Z" fill="#2f7fd6"/><ellipse cx="60" cy="78" rx="30" ry="32" fill="#43b05c"/><ellipse cx="72" cy="82" rx="16" ry="22" fill="#2f8f47"/><circle cx="56" cy="42" r="24" fill="#ff7a3d"/><circle cx="48" cy="38" r="8" fill="#fff"/><circle cx="46" cy="38" r="4.5" fill="#1d2a2b"/><circle cx="45" cy="36.5" r="1.5" fill="#fff"/><path d="M34 44 Q24 50 34 56 Q40 52 38 46Z" fill="#e83f2f"/></svg>';
 
 /* ---------- page shell ---------- */
-const tabs=[["learn","1 · Learn"],["qa","2 · Questions"],["duo","3 · Duolingo"]];
-if(L.writing)tabs.push(["write","4 · Write"]);
+const tabs=[["learn","Learn"],["qa","Questions"],["duo","Duolingo"]];
+if(L.writing)tabs.push(["write","Write"]);
 document.body.innerHTML=`<div class="wrap">
 <header><a href="../../index.html" class="en">← All lessons</a><h1>${esc(L.ar)}</h1><p class="sub en">${esc(L.en)}</p></header>
 <nav class="tabs" role="tablist">${tabs.map(([k,t],i)=>`<button role="tab" data-v="${k}" aria-selected="${i===0}"><span class="en">${t}</span></button>`).join("")}</nav>
 <section id="v-learn"><div class="tipb"><span class="ic">🔊</span><span><b>Listen first, then check</b>Go one step at a time: press Listen, read along, then Check yourself. Tap any Arabic word to hear it.</span></div>
 <div class="coach" id="coach"></div>
 ${L.learn.map((c,k)=>`<div class="paper lstep" data-k="${k}"><h2 class="en">${c.h}</h2>${c.body}${c.tip?`<div class="tipb" style="margin:12px 0 0"><span class="ic">💡</span><span>${c.tip}</span></div>`:""}</div>`).join("")}
-<div class="paper en" id="ldone" style="text-align:center"><b>All steps done?</b> Go to <b>2 · Questions</b>, then <b>3 · Duolingo</b>.</div></section>
+<div class="paper en" id="ldone" style="text-align:center"><b>All steps done?</b> Go to <b>Questions</b>, then <b>Duolingo</b>.</div></section>
 <section id="v-qa" hidden><div class="tipb"><span class="ic">👨‍🏫</span><span><b>Be the teacher</b>Say each answer out loud — explain it to Mum or Dad in English, then in Arabic.</span></div>
 <div id="hx"></div></section>
 <section id="v-duo" hidden><div class="tipb"><span class="ic">⏱️</span><span><b>Little and often</b>One or two sets a day beats many in one night. Read the answer out loud each time.</span></div>
