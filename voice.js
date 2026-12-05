@@ -6,9 +6,10 @@
    - Tap any Arabic example (verb forms, chips, word parts, table cells, rule boxes) to hear it. */
 (function(){
   var NO=!("speechSynthesis" in window);
+  var STOPB=null;
   var S=NO?{getVoices:function(){return[]},cancel:function(){},speak:function(){}}:window.speechSynthesis,AR=[],EN=[],ar=null,en=null,rate=0.8;
   var PREF=["Hamed","Zariyah","Shakir","Salma","Fahed","Moaz","Amina","Hoda","Naayf","Majed","Maged","Tarik","Laila","Mariam","Google العربية"];
-  try{rate=parseFloat(localStorage.getItem("arRate"))||0.8}catch(e){}
+  try{rate=parseFloat(localStorage.getItem("arRate"))||0.9}catch(e){}
   function score(v){var n=v.name,s=0;if(/natural|online|neural|enhanced|premium/i.test(n))s+=10;PREF.forEach(function(p,i){if(n.indexOf(p)>=0)s+=20-i/2});if(/SA|KW|AE|EG/.test(v.lang))s+=2;return s}
   function load(){
     var all=S.getVoices();
@@ -28,13 +29,21 @@
     var t=typeof x==="string"?x:x.innerText;S.cancel();var parts=split(t);
     parts.forEach(function(p,i){var u=utt(p[1],p[0]);if(i===parts.length-1&&done)u.onend=done;S.speak(u)});
   };
-  window.stopSay=function(){S.cancel();RW=null};
+  window.stopSay=function(){RW=null;S.cancel();hideStop()};
+  /* floating Stop button while Rio is talking */
+  function showStop(){if(NO)return;if(!STOPB){STOPB=document.createElement("button");STOPB.type="button";STOPB.className="stopb";STOPB.textContent="⏹ Stop";STOPB.onclick=function(e){e.stopPropagation();window.stopSay()};document.body.appendChild(STOPB)}
+    STOPB.hidden=false;clearInterval(showStop.t);showStop.t=setInterval(function(){if(!S.speaking&&!S.pending&&!RW)hideStop()},400)}
+  function hideStop(){if(STOPB)STOPB.hidden=true;clearInterval(showStop.t)}
+  var _speak=S.speak.bind(S);S.speak=function(u){_speak(u);showStop()};
+  document.addEventListener("click",function(e){if(e.target.closest(".tabs button,.x,#lx,.hx-back,[data-close],a"))window.stopSay()},true);
+  document.addEventListener("visibilitychange",function(){if(document.hidden)window.stopSay()});
+  addEventListener("pagehide",function(){window.stopSay()});
   /* Read with me: says a text in small chunks with a pause after each, so he can repeat */
   var RW=null;
   window.readWithMe=function(text,onChunk){
     S.cancel();var parts=String(text).split(/[.،؟!:؛«»]+/).map(function(x){return x.trim()}).filter(function(x){return /[\u0600-\u06FF]/.test(x)});
     var id={};RW=id;var i=0;
-    (function next(){if(RW!==id||i>=parts.length){if(onChunk&&RW===id)onChunk(-1);return}
+    (function next(){if(RW!==id||i>=parts.length){if(onChunk&&RW===id)onChunk(-1);if(RW===id)RW=null;return}
       if(onChunk)onChunk(i,parts[i]);var u=utt(parts[i],"ar");u.onend=function(){setTimeout(next,2600)};i++;S.speak(u)})();
   };
 
@@ -48,6 +57,7 @@
   });
   var st=document.createElement("style");
   st.textContent=".forms div,.chip,.pt,.tbl td,.sign .ex,.rule .big-ar,.ans,.kind b,.fam{cursor:pointer}.forms div::after,.pt::after{content:'🔊';display:block;font-size:12px;opacity:.55;line-height:1}.saying{outline:3px solid #2f7fd6!important;outline-offset:2px;border-radius:8px}"+
+  ".stopb{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:80;border:0;border-radius:30px;background:#e8553f;color:#fff;font:800 18px Nunito,system-ui,sans-serif;min-height:50px;padding:0 26px;box-shadow:0 6px 20px rgba(0,0,0,.35);cursor:pointer}.stopb[hidden]{display:none}"+
   ".vbtn{direction:ltr;position:absolute;top:14px;left:max(4vw,14px);background:rgba(255,255,255,.16);color:#fff;border:0;border-radius:12px;min-height:40px;padding:0 12px;font:700 15px Nunito,system-ui,sans-serif;cursor:pointer;z-index:6}"+
   ".vpan{position:fixed;inset:auto 0 0 0;z-index:60;background:#fbf3e2;color:#1d2a2b;border-top:4px solid #2f7fd6;border-radius:20px 20px 0 0;padding:18px max(5vw,18px) 22px;box-shadow:0 -10px 30px rgba(0,0,0,.3);font:16px/1.5 Nunito,system-ui,sans-serif;direction:ltr;max-height:80vh;overflow:auto}"+
   ".vpan h3{margin:0 0 8px;font-size:20px}.vpan select,.vpan input{font:inherit;width:100%;min-height:44px;margin:4px 0 10px}.vpan .row{display:flex;gap:8px;flex-wrap:wrap}.vpan button{font:700 16px Nunito,sans-serif;min-height:44px;border:0;border-radius:12px;padding:0 16px;cursor:pointer;background:#0b5d63;color:#fff}.vpan .alt{background:#e6d6b3;color:#1d2a2b}.vpan .warn{background:#fff1c2;border-radius:12px;padding:10px 12px;margin:8px 0}.vpan ol{margin:4px 0;padding-left:20px}";
