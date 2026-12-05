@@ -547,6 +547,7 @@ const build=()=>{
 };
 const showQ=()=>{
   if(qi>=Q.length){
+    try{const b=+localStorage.getItem("jarQuiz")||0,pc=Math.round(sc/Q.length*100);if(pc>b)localStorage.setItem("jarQuiz",pc)}catch(e){}
     const st=sc>=13?"⭐⭐⭐":sc>=9?"⭐⭐":"⭐";
     qz.innerHTML=`<div class="done"><div class="big">${sc}/${Q.length}</div><p style="font-size:30px;margin:6px 0">${st}</p><p><span class="en">${sc>=13?"Excellent! Word champion!":sc>=9?"Very good, keep going!":"Review the cards and try again."}</span></p><button class="btn" id="again"><span class="en">New quiz</span></button></div>`;
     document.getElementById("again").onclick=build;return}

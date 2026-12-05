@@ -35,6 +35,7 @@ h1{color:#fff;font-size:44px;margin:0;line-height:1.1}
 .thumbs{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.thumbs img{width:90px;height:90px;object-fit:cover;border-radius:10px;border:2px solid var(--line)}
 .rg{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:8px 0}.rg div{background:light-dark(#fff,#0b4448);border-radius:14px;padding:10px;text-align:center}.rg b{display:block;font-size:26px}.rg small{color:var(--soft)}
 .weak{display:flex;flex-wrap:wrap;gap:6px;direction:rtl}.weak span{background:light-dark(#ffe0da,#4a1d16);border-radius:10px;padding:2px 10px;font:700 17px 'Baloo Bhaijaan 2',sans-serif}
+.pp{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}.pp span{font-size:13px;font-weight:700;border-radius:10px;padding:1px 9px;background:var(--line);color:var(--soft)}.pp span.ok{background:var(--ok);color:#fff}
 .note{color:#fff;opacity:.75;font-size:14px;margin-top:22px}
 </style>
 </head>
@@ -79,13 +80,21 @@ h1{color:#fff;font-size:44px;margin:0;line-height:1.1}
   const esc=x=>String(x).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const get=k=>{try{return JSON.parse(localStorage.getItem(k)||"null")}catch(e){return null}};
   const k1=get("jarKnown")||[],d1=(get("jarLearn")||{}).done||[];
+  const cnt=k=>{const o=get(k)||{};let n=0;for(const i in o)if(o[i]>=4)n++;return n};
+  const part=(label,have,of)=>({label,have:Math.min(have,of),of});
+  const card=(n,href,ar,en,parts)=>{const pct=parts.reduce((a,p)=>a+p.have/p.of,0)/parts.length;
+    const todo=parts.filter(p=>p.have<p.of).map(p=>p.label);
+    return{n,href,ar,en,pct,parts,sub:pct>=1?"All done ✓ — keep it fresh with Review":todo.length===parts.length&&pct===0?"Not started yet":"Still to do: "+todo.join(" · ")}};
+  const gr=(get("jarGram")||[]).length,sp=(get("jarStory")||[]).length,qz=+(localStorage.getItem("jarQuiz")||0);
+  const INFO={"02":[5,10],"03":[3,8],"04":[5,19],"05":[5,5]};
   const LS=[
-    {n:1,href:"lessons/01-wasiyyat-jar/index.html",ar:"وصية جار",en:"Advice About the Neighbour",sub:`${k1.length} of 31 words · ${d1.length} of 7 Duolingo lessons`,pct:k1.length/31},
-    ...[["02","02-ajnihat-altumouh","أجنحة الطموح","Wings of Ambition (poem)"],["03","03-balagha","البلاغة","Rhetoric: real vs imaginary, similes"],["04","04-nahw","قواعد النحو","Grammar: noun & verb sentences"],["05","05-tabeer","التعبير","Writing: 5 linked sentences"]].map(([id,dir,ar,en])=>{const r=get("rev:"+id)||{};return{n:+id,href:`lessons/${dir}/index.html`,ar,en,sub:r.xp?`${r.xp} XP · best ${r.best}%`:"Not started yet",pct:(r.best||0)/100}})
+    card(1,"lessons/01-wasiyyat-jar/index.html","وصية جار","Advice About the Neighbour",[part("Story",sp,5),part("Duolingo",d1.length,7),part("Words",k1.length,31),part("Quiz",qz>=80?1:0,1),part("Questions",cnt("help:01"),13),part("Grammar",gr,9)]),
+    ...[["02","02-ajnihat-altumouh","أجنحة الطموح","Wings of Ambition (poem)"],["03","03-balagha","البلاغة","Rhetoric: real vs imaginary, similes"],["04","04-nahw","قواعد النحو","Grammar: noun & verb sentences"],["05","05-tabeer","التعبير","Writing: 5 linked sentences"]].map(([id,dir,ar,en])=>{const r=get("rev:"+id)||{};const [ls,qs]=INFO[id];
+      return card(+id,`lessons/${dir}/index.html`,ar,en,[part("Learn",(r.learn||[]).length,ls),part("Questions",cnt("help:"+id),qs),part("Duolingo",(r.best||0)>=80?1:0,1)])})
   ];
   const wk=window.STATS?STATS.weak().length:0;
   LS.push({n:"🔁",href:"lessons/review/index.html",ar:"مراجعة شاملة",en:"Review all lessons",sub:wk?`${wk} tricky items to practise`:"Mix of everything — keeps old lessons fresh",pct:0});
-  document.getElementById("list").innerHTML=LS.map(l=>`<a class="card" href="${l.href}"><div class="num">${l.n}</div><div style="flex:1"><div class="ar">${esc(l.ar)}</div><h2>${esc(l.en)}</h2><p>${esc(l.sub)}</p><div class="bar"><i style="width:${Math.round(l.pct*100)}%"></i></div></div></a>`).join("");
+  document.getElementById("list").innerHTML=LS.map(l=>`<a class="card" href="${l.href}"><div class="num">${l.n}</div><div style="flex:1"><div class="ar">${esc(l.ar)}</div><h2>${esc(l.en)}</h2><p>${esc(l.sub)}</p>${l.parts?`<div class="pp">${l.parts.map(p=>`<span class="${p.have>=p.of?"ok":""}">${p.have>=p.of?"✓ ":""}${esc(p.label)} ${p.of>1?p.have+"/"+p.of:""}</span>`).join("")}</div>`:""}<div class="bar"><i style="width:${Math.round(l.pct*100)}%"></i></div></div></a>`).join("");
   const SKIP=/^(arVoice|arRate)$/;
   const box=document.getElementById("bkBox");
   const enc=t=>btoa(unescape(encodeURIComponent(t))),dec=t=>decodeURIComponent(escape(atob(t.trim())));
