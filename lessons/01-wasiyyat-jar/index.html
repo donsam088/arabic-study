@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<script src="../../sync.js"></script>
+<script src="../../pwa.js"></script>
+<script src="../../voice.js"></script>
+<script src="../../help.js"></script>
+<script src="help-data.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>كلمات وصية الجار</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;700;800&family=Nunito:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, playful, clear for a 10-year-old.
+   IDEA: a neighbourhood street — each word is a door you knock on.
+   PICTURE: the story itself, with glowing tappable words, then flip cards and a quiz.
+   COLOUR+TYPE: Gulf sea teal ground, warm sand paper, coral accent; Baloo Bhaijaan 2 + Nunito.
+   LAYOUT: sticky tab bar; one calm column, max 820px; cards in a sideways scroller. */
+:root{color-scheme:light dark;--bg:light-dark(#0b5d63,#062f33);--paper:light-dark(#fbf3e2,#11393d);--ink:light-dark(#1d2a2b,#f3ecdc);--soft:light-dark(#5d6b6b,#a9bcbc);--hi:light-dark(#ffd98a,#7a5a12);--acc:#e8553f;--ok:#1f9d6b;--line:light-dark(#e6d6b3,#24555a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 "Baloo Bhaijaan 2","Nunito",system-ui,sans-serif;overflow-x:clip}
+.en{font-family:Nunito,system-ui,sans-serif;direction:ltr;unicode-bidi:isolate}
+.wrap{max-width:820px;margin:0 auto;padding:0 max(4vw,14px) 48px}
+button{font:inherit;cursor:pointer;min-height:44px;border-radius:14px;border:0}
+button:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{padding:26px 0 14px;color:#fff}
+header h1{margin:0;font-size:clamp(32px,6vw,46px);line-height:1.1;font-weight:800}
+header p{margin:4px 0 0;opacity:.85}
+.tabs{direction:ltr;position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:8px;padding:10px 0;background:var(--bg)}
+.tabs button{flex:1 1 90px;background:rgba(255,255,255,.14);color:#fff;font-weight:700;font-size:18px}
+.tabs button[aria-selected=true]{background:var(--paper);color:var(--ink)}
+.prog{color:#fff;font-size:15px;margin:2px 0 10px}
+.prog .bar{height:10px;border-radius:9px;background:rgba(255,255,255,.18);overflow:hidden;margin-top:4px}
+.prog .bar i{display:block;height:100%;width:0;background:var(--hi);transition:width .4s}
+</style>
+<div class="wrap">
+<header>
+  <a href="../../index.html" class="en" style="color:#fff;font-weight:700;text-decoration:none;display:inline-block;min-height:44px;padding-top:8px">← All lessons</a>
+  <h1>وصية الجار</h1>
+  <p class="en" style="font-size:20px;font-weight:700;opacity:1">Advice About the Neighbour</p>
+  <p class="en">Tap <b>any</b> word to see its meaning and hear it. Yellow words are the key exam words. Words with a <u style="text-decoration-style:dotted;text-decoration-color:#e8553f">dotted line</u> have an ending like ـه (his/him).</p>
+</header>
+<nav class="tabs" role="tablist">
+  <button role="tab" id="t-read" aria-selected="true" data-v="read"><span class="en">1 · Story</span></button>
+  <button role="tab" id="t-learn" aria-selected="false" data-v="learn"><span class="en">2 · Duolingo</span></button>
+  <button role="tab" id="t-cards" aria-selected="false" data-v="cards"><span class="en">Cards</span></button>
+  <button role="tab" id="t-quiz" aria-selected="false" data-v="quiz"><span class="en">Quiz</span></button>
+  <button role="tab" id="t-qa" aria-selected="false" data-v="qa"><span class="en">Questions</span></button>
+  <button role="tab" id="t-gr" aria-selected="false" data-v="gr"><span class="en">Grammar</span></button>
+</nav>
+<div class="prog"><span id="progTxt" class="en">Learned 0 of 31 words</span><div class="bar"><i id="progBar"></i></div></div>
+
+<style>
+.paper{background:var(--paper);border-radius:22px;padding:clamp(18px,4vw,32px);box-shadow:0 10px 0 rgba(0,0,0,.15)}
+.story h2{margin:0 0 6px;font-size:26px}
+.story p{margin:0 0 14px;font-size:clamp(19px,3.2vw,22px);line-height:2.1}
+.who{color:var(--acc);font-weight:800}
+.story b{font-weight:700;background:var(--hi);border-radius:8px;padding:1px 5px;cursor:pointer;box-shadow:inset 0 -3px 0 rgba(0,0,0,.12)}
+.story i.pr{font-style:normal;border-bottom:3px dotted var(--acc);cursor:pointer}
+.sfx{margin-top:10px;background:light-dark(#fff,#0b4448);border:2px dashed var(--acc);border-radius:14px;padding:8px 12px}
+.parts{display:flex;flex-wrap:wrap;align-items:stretch;gap:6px}.pt{display:flex;flex-direction:column;align-items:center;border-radius:12px;padding:4px 12px;min-width:64px}.pt b{font-size:26px;line-height:1.3}.pt small{font-size:13px;font-weight:700}.pt.p{background:#ffe0d6;color:#8a2a17}.pt.s{background:#dbe9ff;color:#173f73}.pt.x{background:#d6f3e3;color:#11573a}.plus{font-style:normal;align-self:center;font-weight:800;color:var(--soft)}
+.sfx .eq{font-size:24px;font-weight:800}.sfx .eq em{font-style:normal;color:var(--acc)}
+.story .tr{font-size:17px;line-height:1.6;color:var(--soft);background:light-dark(#fff8e6,#0d4246);border-radius:12px;padding:8px 12px;margin-top:-6px}
+.story .g{cursor:pointer;border-radius:6px}.story .g:hover,.story .g:focus{background:light-dark(#efe2c2,#1d4a4f)}
+.story b.known{background:light-dark(#c9efdc,#165a40)}
+.hadith{border-inline-start:5px solid var(--acc);padding-inline-start:12px}
+.pop{position:fixed;inset:auto 0 0 0;z-index:9;background:var(--paper);border-top:4px solid var(--acc);border-radius:22px 22px 0 0;padding:18px max(5vw,18px) 22px;box-shadow:0 -10px 30px rgba(0,0,0,.25);transform:translateY(110%);transition:transform .25s}
+.pop{max-height:82vh;overflow-y:auto;overscroll-behavior:contain}.pop.on{transform:none}
+.pop .w{font-size:36px;font-weight:800;line-height:1.2}
+.pop .m{font-size:20px;font-weight:700;color:var(--ok)}
+.pop .x{color:var(--soft);font-size:16px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{background:light-dark(#efe2c2,#1d4a4f);border-radius:10px;padding:2px 10px;font-size:16px}
+.row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.btn{background:var(--bg);color:#fff;padding:0 16px;font-weight:700}
+.btn.alt{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.btn.good{background:var(--ok)}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;margin-top:16px}
+.rule{background:var(--paper);border-radius:18px;padding:16px}
+.rule .n{font-size:30px;font-weight:800;color:var(--acc);line-height:1}
+.rule h3{margin:4px 0 2px;font-size:20px}
+.rule p{margin:0;color:var(--soft);font-size:15px}
+.vid{display:block;margin-top:12px;color:#fff;font-weight:700}
+</style>
+<style>
+.stats{display:flex;gap:10px;flex-wrap:wrap;align-items:center;background:var(--paper);border-radius:18px;padding:10px 14px;margin-bottom:12px}
+.stat{font-weight:800;font-size:18px;display:flex;align-items:center;gap:4px}
+.goal{flex:1 1 160px}.goal .bar{height:12px;border-radius:9px;background:var(--line);overflow:hidden}.goal .bar i{display:block;height:100%;background:#f5a524;transition:width .4s}
+.hello{display:flex;align-items:center;gap:10px;color:#fff;margin:4px 0 8px}
+.bird{width:76px;height:76px;flex:none}
+.bub{background:var(--paper);color:var(--ink);border-radius:16px;padding:8px 14px;font-weight:700;position:relative}
+.path{display:flex;flex-direction:column;align-items:center;gap:18px;padding:10px 0 20px}
+.node{display:flex;flex-direction:column;align-items:center;gap:4px;color:#fff;text-align:center}
+.node button{width:78px;height:72px;border-radius:50%;font-size:30px;font-weight:800;background:#f5a524;color:#fff;box-shadow:0 7px 0 #b9770a}
+.node button:active{transform:translateY(5px);box-shadow:0 2px 0 #b9770a}
+.node.cur button{background:var(--acc);box-shadow:0 7px 0 #a8321f;animation:bob 1.6s ease-in-out infinite}
+.node.lock button{background:#8fa5a6;box-shadow:0 7px 0 #61797a;cursor:not-allowed}
+.node small{font-weight:700;max-width:180px;line-height:1.3}
+.node .go{background:#fff;color:var(--acc);border-radius:10px;padding:0 10px;font-weight:800;font-size:14px}
+@keyframes bob{50%{transform:translateY(-5px)}}
+</style>
+<style>
+.tipb{display:flex;gap:12px;align-items:flex-start;background:light-dark(#fff7d6,#3d3410);color:var(--ink);border-inline-start:6px solid #f5a524;border-radius:14px;padding:10px 14px;margin:0 0 12px;direction:ltr;font-family:Nunito,system-ui,sans-serif;font-size:16px;line-height:1.5}
+.tipb .ic{font-size:26px;line-height:1;flex:none;width:32px;text-align:center}.tipb b{display:block}
+.fam2{display:inline-block;background:light-dark(#efe2c2,#1d4a4f);border-radius:10px;padding:0 10px;margin:4px 6px 0 0;font-family:"Baloo Bhaijaan 2",sans-serif;font-size:18px;direction:rtl}
+.coach{background:var(--paper);border-radius:18px;padding:12px 16px;margin-bottom:12px;direction:ltr}
+.gdots{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.gd{width:40px;height:40px;min-height:40px;border-radius:50%;background:var(--line);color:var(--ink);font-weight:800}
+.gd.ok{background:var(--ok);color:#fff}.gd.cur{outline:3px solid var(--acc);outline-offset:2px}
+.coach .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+.gctl{border-top:2px dashed var(--line);margin-top:14px;padding-top:12px;direction:ltr}
+.gctl .row{display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;margin:6px 0}
+.gq{background:light-dark(#eef6ff,#0d3a4a);border-radius:14px;padding:10px 12px;margin:8px 0}
+.gq .opts2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:8px;margin-top:6px}
+.gq .tile{background:light-dark(#fff,#0b4448);border:2px solid var(--line);border-radius:12px;font:700 18px "Baloo Bhaijaan 2",Nunito,sans-serif;color:var(--ink);padding:6px}
+.gq .tile.right{background:var(--ok);color:#fff}.gq .tile.wrong{background:var(--acc);color:#fff}
+.gr h3{direction:ltr;text-align:left}.gr p.en{text-align:left}.gr .kind .en{display:block;text-align:left}.gr .sign{direction:ltr}.gr .sign .ex{direction:rtl}
+</style>
+<section id="v-learn" hidden>
+  <div class="tipb"><span class="ic">⏱️</span><span><b>Little and often</b>1–2 lessons a day is better than many in one night. Say every word out loud when you answer.</span></div>
+  <div class="stats">
+    <span class="stat" title="Day streak">🔥 <span id="stStreak">0</span></span>
+    <span class="stat" title="Total XP">⚡ <span id="stXp">0</span> <span class="en" style="font-size:14px">XP</span></span>
+    <div class="goal"><div class="en" style="font-size:13px;font-weight:700">Daily goal <span id="stGoal">0</span>/20 XP</div><div class="bar"><i id="goalBar"></i></div></div>
+  </div>
+  <div class="hello"><svg class="bird" viewBox="0 0 120 120" aria-hidden="true"><ellipse cx="60" cy="114" rx="30" ry="5" fill="rgba(0,0,0,.18)"/><path d="M78 92 L104 112 L92 90Z" fill="#2f7fd6"/><ellipse cx="60" cy="78" rx="30" ry="32" fill="#43b05c"/><ellipse cx="72" cy="82" rx="16" ry="22" fill="#2f8f47"/><circle cx="56" cy="42" r="24" fill="#ff7a3d"/><circle cx="48" cy="38" r="8" fill="#fff"/><circle cx="46" cy="38" r="4.5" fill="#1d2a2b"/><circle cx="45" cy="36.5" r="1.5" fill="#fff"/><path d="M34 44 Q24 50 34 56 Q40 52 38 46Z" fill="#e83f2f"/><path d="M60 110 v6 M66 110 v6" stroke="#e08a2c" stroke-width="3" stroke-linecap="round"/></svg><div class="bub en" id="rioSay">Hi, I’m Rio! Tap the glowing circle to start.</div></div>
+  <div class="path" id="path"></div>
+</section>
+
+<style>
+.lesson{position:fixed;inset:0;z-index:30;background:var(--paper);display:flex;flex-direction:column}
+.lesson[hidden]{display:none}
+.ltop{display:flex;align-items:center;gap:12px;padding:12px max(4vw,14px);max-width:820px;width:100%;margin:0 auto}
+.ltop .x{background:none;color:var(--soft);font-size:28px;width:44px}
+.ltop .bar{flex:1;height:16px;border-radius:9px;background:var(--line);overflow:hidden}.ltop .bar i{display:block;height:100%;background:var(--ok);transition:width .3s}
+.hearts{font-weight:800;color:#e83f5b;font-size:20px;white-space:nowrap}
+.lbody{flex:1;overflow-y:auto;padding:10px max(4vw,14px) 20px;max-width:820px;width:100%;margin:0 auto}
+.lbody .p{font-size:22px;font-weight:800;margin:6px 0 14px}
+.lbody .big{font-size:clamp(34px,8vw,50px);font-weight:800;margin:4px 0 18px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.lbody .big.enb{font-size:clamp(22px,5vw,30px)}
+.spk{width:64px;height:64px;border-radius:18px;background:#2f7fd6;color:#fff;font-size:28px;box-shadow:0 5px 0 #1d5aa0}
+.spk.huge{width:120px;height:110px;font-size:48px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px}
+.tile{background:light-dark(#fff,#0b4448);color:var(--ink);border:2px solid var(--line);box-shadow:0 4px 0 var(--line);font-size:20px;font-weight:700;padding:10px 14px;text-align:center}
+.tile.sel{border-color:#2f7fd6;box-shadow:0 4px 0 #2f7fd6;background:light-dark(#e3efff,#16406b)}
+.tile.done{opacity:.35;pointer-events:none}.tile.bad{border-color:var(--acc);box-shadow:0 4px 0 var(--acc)}
+.match{display:grid;grid-template-columns:1fr 1fr;gap:10px}.match>div{display:flex;flex-direction:column;gap:10px}
+.ansrow{min-height:64px;border-bottom:2px solid var(--line);display:flex;flex-wrap:wrap;gap:8px;padding:8px 0;margin-bottom:16px}
+.bank{display:flex;flex-wrap:wrap;gap:8px}.bank .tile,.ansrow .tile{padding:6px 14px}
+.lbot{border-top:2px solid var(--line);padding:14px max(4vw,14px) calc(14px + env(safe-area-inset-bottom))}
+.lbot .in{max-width:820px;margin:0 auto;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.lbot.ok{background:light-dark(#d7f5e3,#123f2c)}.lbot.bad{background:light-dark(#ffe0da,#4a1d16)}
+.fb{font-weight:800;font-size:20px}.lbot.ok .fb{color:var(--ok)}.lbot.bad .fb{color:var(--acc)}
+.fb small{display:block;font-size:16px;font-weight:700;color:var(--ink)}
+.chk{min-width:180px;flex:1 1 180px;max-width:320px;margin-inline-start:auto;background:var(--ok);color:#fff;font-weight:800;font-size:19px;box-shadow:0 5px 0 #13704b}
+.chk:disabled{background:#9fb3b3;box-shadow:0 5px 0 #7d9293;cursor:default}
+.lbot.bad .chk{background:var(--acc);box-shadow:0 5px 0 #a8321f}
+.end{text-align:center;padding-top:20px}.end .bird{width:130px;height:130px}
+.end h2{font-size:34px;margin:6px 0}.end .boxes{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:14px 0}
+.end .bx{border:3px solid #f5a524;border-radius:16px;padding:8px 18px;font-weight:800;font-size:22px}
+.end .bx small{display:block;font-size:13px;color:var(--soft)}
+.conf{position:fixed;top:-20px;width:10px;height:14px;z-index:31;animation:fall 1.8s ease-in forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(540deg)}}
+</style>
+<div class="lesson" id="lesson" hidden>
+  <div class="ltop"><button class="x" id="lx" aria-label="Close lesson">✕</button><div class="bar"><i id="lbar"></i></div><span class="hearts" id="lh">❤ 5</span></div>
+  <div class="lbody" id="lbody"></div>
+  <div class="lbot" id="lbot"><div class="in"><div class="fb" id="fb"></div><button class="chk en" id="chk" disabled>Check</button></div></div>
+</div>
+
+<section id="v-read">
+  <div class="tipb"><span class="ic">🎬</span><span><b>Picture it like a movie</b>A new neighbour gets out of a truck with his أثاث. Abu Salem comes مبتسمًا with a طبق of food, and his أولاد say salaam. Forgot a word? Rewind the movie.</span></div>
+<style>
+.guide{position:sticky;bottom:8px;z-index:4;background:var(--paper);border-radius:22px;padding:12px 16px;margin-top:12px;border:3px solid var(--acc);box-shadow:0 -6px 24px rgba(0,0,0,.25);max-height:60vh;overflow:auto}
+.guide .stp{display:flex;gap:6px;margin-bottom:8px}.guide .stp i{flex:1;height:8px;border-radius:6px;background:var(--line)}.guide .stp i.ok{background:var(--ok)}.sqo{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:8px}.sqo .tile{background:var(--tile,#fff);border:2px solid var(--line);border-radius:12px;font:700 17px Nunito,sans-serif;color:var(--ink);padding:8px}.sqo .tile.right{background:var(--ok);color:#fff}.sqo .tile.wrong{background:var(--acc);color:#fff}.sq{background:light-dark(#eef6ff,#0d3a4a);border-radius:14px;padding:10px 12px;margin:8px 0}
+.guide .stp i.on{background:var(--acc)}
+.guide h3{margin:0;font-size:20px}.guide p{margin:4px 0 0}
+.guide ol{margin:6px 0 0;padding-inline-start:22px}.guide li{margin:2px 0}.guide li.ok{color:var(--ok);text-decoration:line-through}
+.guide .row{justify-content:space-between;margin-top:8px}.guide .btn{min-height:42px}
+.skip{background:none;color:var(--soft);text-decoration:underline;font-size:15px}
+.story.guided>p:not(.en){opacity:.25;transition:opacity .3s}
+.story.guided>p.focus{opacity:1}
+.story.guided>p.focus+p.tr{opacity:1}
+.story>p.focus:not(.hadith){background:light-dark(#fff,#0b4448);border-radius:14px;padding:6px 10px;margin-inline:-10px}
+.story b.seen{outline:3px solid var(--ok);outline-offset:1px}
+.story b.todo{outline:3px dashed var(--acc);outline-offset:2px;animation:tap 1.2s ease-in-out infinite}
+@keyframes tap{50%{outline-color:transparent}}
+</style>
+<article class="paper story">
+    <div style="float:left;display:flex;gap:6px;flex-wrap:wrap"><button class="btn alt en" id="trBtn" style="min-height:40px">Show English</button><button class="btn alt en" id="typeBtn" style="min-height:40px">Colour: noun / verb</button></div>
+    <h2>مراجعة: وصية جار</h2>
+    <p class="en" style="font-size:16px;color:var(--soft);margin-top:-4px">Review: Advice About the Neighbour</p>
+    <p><span class="who">أبو سالم:</span> نعم. <i class="pr" data-p="ra">رأيته</i> <b data-i="2">البارحة</b>؟ <b data-i="3">ينزل</b> <b data-i="4">أثاثه</b>. يبدو رجلًا <b data-i="5">وقورًا</b>. أفكر أن <b data-i="6">أزوره</b> هذا المساء. <b data-i="7">لا يصح</b> أن يمر <i class="pr" data-p="al">عليه</i> اليوم الأول دون <b data-i="8">ترحيب</b> <i class="pr" data-p="mn">منا</i>، والنبي صلى الله عليه وسلم <b data-i="9">أوصانا</b> <b data-i="1">بالجار</b>، أليس كذلك؟</p>
+    <p class="tr en" hidden>Abu Salem: Yes. Did you see him yesterday? He is unloading his furniture. He seems like a calm, respectable man. I am thinking of visiting him this evening. It is not right to let his first day pass without a welcome from us — and the Prophet ﷺ told us to take care of neighbours, isn’t that right?</p>
+    <p><span class="who">أبو عبد الله <b data-i="10">مؤيدًا</b>:</span> <b data-i="11">بلى</b>، <b data-i="12">أحسنت</b>، فقد قال صلى الله عليه وسلم:</p>
+    <p class="tr en" hidden>Abu Abdullah (agreeing): Yes indeed, well done! The Prophet ﷺ said:</p>
+    <p class="hadith">«من كان <b data-i="13">يؤمن</b> بالله و<b data-i="14">اليوم الآخر</b> <b data-i="15">فليحسن</b> إلى <i class="pr" data-p="jr">جاره</i>، ومن كان يؤمن بالله واليوم الآخر <b data-i="16">فليكرم</b> <b data-i="17">ضيفه</b>، ومن كان يؤمن بالله واليوم الآخر فليقل خيرًا أو <b data-i="18">ليصمت</b>».</p>
+    <p class="tr en" hidden>“Whoever believes in Allah and the Last Day, let him be good to his neighbour. Whoever believes in Allah and the Last Day, let him honour his guest. Whoever believes in Allah and the Last Day, let him say something good or stay silent.”</p>
+    <p><span class="who">أبو سالم <b data-i="19">مبتسمًا</b>:</span> <b data-i="20">صدقت</b>، هذه <b data-i="0">الوصايا</b> تجمع <b data-i="21">مكارم الأخلاق</b>، وقد <b data-i="22">جُبل</b> <i class="pr" data-p="ah">أهلنا</i> في الكويت على <b data-i="23">الإحسان</b> للجار و<b data-i="24">إكرام</b> الضيف، فهذه <b data-i="25">عاداتنا الأصيلة</b>.</p>
+    <p class="tr en" hidden>Abu Salem (smiling): You are right. These teachings bring together the best manners. Our people in Kuwait grew up being kind to neighbours and honouring guests — these are our true traditions.</p>
+    <p><b data-i="26">سأُعِدُّ</b> <i class="pr" data-p="lh">له</i> <b data-i="27">طبقًا</b> من <i class="pr" data-p="tm">طعامنا</i>، و<b data-i="28">أدعو</b> <i class="pr" data-p="aw">أولادي</i> ليسلّموا <i class="pr" data-p="al">عليه</i>، <b data-i="29">ليتعلّموا</b> كيف نُكرم الجار.</p>
+    <p class="tr en" hidden>I will prepare a plate of our food for him, and call my children to greet him, so they learn how we honour a neighbour.</p>
+  </article>
+  <div class="guide en" id="guide"></div>
+  <div class="rules">
+    <div class="rule"><div class="n">١</div><h3>أحسن إلى جارك</h3><p class="en">Be kind and helpful to your neighbour.</p></div>
+    <div class="rule"><div class="n">٢</div><h3>أكرم ضيفك</h3><p class="en">Welcome your guest and treat them generously.</p></div>
+    <div class="rule"><div class="n">٣</div><h3>قل خيرًا أو اصمت</h3><p class="en">Say something good, or stay quiet.</p></div>
+  </div>
+  <a class="vid" href="https://www.youtube.com/results?search_query=%D8%AD%D8%AF%D9%8A%D8%AB+%D9%85%D9%86+%D9%83%D8%A7%D9%86+%D9%8A%D8%A4%D9%85%D9%86+%D8%A8%D8%A7%D9%84%D9%84%D9%87+%D9%88%D8%A7%D9%84%D9%8A%D9%88%D9%85+%D8%A7%D9%84%D8%A2%D8%AE%D8%B1+%D9%84%D9%84%D8%A3%D8%B7%D9%81%D8%A7%D9%84"><span class="en">▶ Watch: videos explaining this hadith (YouTube)</span></a>
+</section>
+
+<style>
+.deck{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 14px}
+.card{flex:0 0 min(86%,420px);scroll-snap-align:center;background:var(--paper);border-radius:22px;padding:22px;min-height:300px;display:flex;flex-direction:column;justify-content:center;text-align:center;cursor:pointer;box-shadow:0 8px 0 rgba(0,0,0,.15);position:relative}
+.card .w{font-size:clamp(40px,9vw,56px);font-weight:800;line-height:1.2}
+.card .hint{color:var(--soft);font-size:15px}
+.card .back{display:none}
+.card.flip .front{display:none}.card.flip .back{display:block}
+.card .m{font-size:24px;font-weight:700;color:var(--ok)}
+.card .tick{position:absolute;top:12px;inset-inline-start:14px;color:var(--ok);font-weight:800;font-size:15px}
+.nav{display:flex;gap:8px;justify-content:center}
+</style>
+<section id="v-cards" hidden>
+  <div class="tipb"><span class="ic">👨‍👩‍👦</span><span><b>Learn word families</b>Words that share 3 letters belong together — learn one, get three:<br><span class="fam2">وصيّة · وصايا · أوصى</span><span class="fam2">أحسنَ · إحسان · فليُحسن</span><span class="fam2">أكرمَ · إكرام · نُكرم</span></span></div>
+  <div class="deck" id="deck"></div>
+  <div class="nav"><button class="btn en" id="prev">Previous</button><button class="btn en" id="next">Next</button></div>
+</section>
+
+<style>
+.q h2{margin:0 0 4px;font-size:clamp(28px,6vw,40px)}
+.q .ask{color:var(--soft);margin:0 0 14px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px}
+.opts button{background:light-dark(#fff,#0b4448);color:var(--ink);border:2px solid var(--line);font-size:19px;padding:8px 12px;font-weight:700}
+.opts button.right{background:var(--ok);color:#fff;border-color:var(--ok)}
+.opts button.wrong{background:var(--acc);color:#fff;border-color:var(--acc)}
+.score{display:flex;justify-content:space-between;color:var(--soft);font-size:15px;margin-bottom:8px}
+.done{text-align:center}.done .big{font-size:64px;font-weight:800;color:var(--acc);line-height:1}
+</style>
+<section id="v-quiz" hidden>
+  <div class="tipb"><span class="ic">⚖️</span><span><b>Learn opposites in pairs</b>Pairs stick better: <span class="fam2">إحسان ↔ إساءة</span><span class="fam2">إكرام ↔ إهانة</span><span class="fam2">يصمت ↔ يتحدّث</span><span class="fam2">مبتسم ↔ عابس</span></span></div>
+  <div class="paper q" id="quiz"></div>
+</section>
+<style>
+.qa{background:var(--paper);border-radius:18px;padding:14px 18px;margin-bottom:10px}
+.qa summary{cursor:pointer;font-weight:800;font-size:20px;min-height:44px;display:flex;align-items:center}
+.qa .ans{margin:8px 0 2px;font-size:19px;color:var(--ok);font-weight:700}
+.qa .note{margin:0;color:var(--soft);font-size:15px}
+.qa .tag{display:inline-block;font-size:13px;background:var(--acc);color:#fff;border-radius:8px;padding:0 8px;margin-inline-end:8px}
+.qa summary{gap:4px;flex-wrap:wrap}
+.qhead{color:#fff;margin:0 0 10px}
+</style>
+<section id="v-qa" hidden>
+  <div class="tipb"><span class="ic">👨‍🏫</span><span><b>Be the teacher</b>Explain each answer to Mum or Dad — first in English, then in Arabic. If you can teach it, you know it.</span></div>
+  <div id="hx1"></div>
+</section>
+<style>
+.gr h3{margin:0 0 6px;font-size:22px}
+.gr .paper{margin-bottom:12px}
+.kinds{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px}
+.kind{border-radius:16px;padding:12px 14px;color:#fff}
+.kind b{font-size:26px;display:block;line-height:1.2}
+.kind.n{background:#2f6fd6}.kind.v{background:var(--acc)}.kind.h{background:#6b7a7a}
+.sign{display:flex;gap:10px;align-items:baseline;padding:8px 0;border-bottom:1px solid var(--line)}
+.sign:last-child{border:0}
+.sign .ex{font-weight:800;white-space:nowrap}
+.tbl{width:100%;border-collapse:collapse;font-size:18px}
+.tbl th,.tbl td{padding:8px;border-bottom:1px solid var(--line);text-align:start}
+.tbl th{font-size:15px;color:var(--soft)}
+.ty{display:inline-block;border-radius:9px;padding:0 9px;font-size:15px;color:#fff;font-weight:700}
+.ty.n{background:#2f6fd6}.ty.v{background:var(--acc)}.ty.h{background:#6b7a7a}
+.forms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:10px}
+.forms div{background:light-dark(#fff,#0b4448);border:2px solid var(--line);border-radius:12px;padding:6px;text-align:center}
+.forms b{display:block;font-size:22px}
+.forms small{color:var(--soft);font-size:13px}
+.sort .w{font-size:clamp(38px,8vw,52px);font-weight:800;text-align:center;margin:6px 0}
+.sort .opts button{font-size:20px}
+.why{min-height:28px;text-align:center;color:var(--soft);font-size:16px}
+.story.typed b[data-t=n]{background:#cfe0ff;color:#123}.story.typed b[data-t=v]{background:#ffd2c9;color:#3a120b}.story.typed b[data-t=h]{background:#ddd;color:#222}
+</style>
+<section id="v-gr" class="gr" hidden>
+  <div class="paper">
+    <h3>3 kinds of Arabic words</h3>
+    <div class="kinds">
+      <div class="kind n"><b>اسم</b><span class="en">Noun — a person, thing, place, time or quality. جار، طبق، الكويت، وقور</span></div>
+      <div class="kind v"><b>فعل</b><span class="en">Verb — an action that happens at a time. زار، يزور</span></div>
+      <div class="kind h"><b>حرف</b><span class="en">Particle — a small linking word, no meaning alone. في، على، بلى</span></div>
+    </div>
+  </div>
+
+  <div class="paper">
+    <h3>How to spot a noun <span class="ty n">اسم</span></h3>
+    <div class="sign"><span class="ex">الـ</span><span class="en">It can take “al-” (the): الجار، الإحسان</span></div>
+    <div class="sign"><span class="ex">ـًا ـٍ ـٌ</span><span class="en">It can end with tanween (double vowel): طبقًا، رجلًا</span></div>
+    <div class="sign"><span class="ex">بـ / في / على</span><span class="en">It comes after a preposition: بالجار، في الكويت</span></div>
+    <div class="sign"><span class="ex">ـة</span><span class="en">Often ends with taa marbuta: وصيّة</span></div>
+  </div>
+
+  <div class="paper">
+    <h3>How to spot a verb <span class="ty v">فعل</span></h3>
+    <div class="sign"><span class="ex">ـتُ / ـتَ</span><span class="en">Past verb: you can add “I / you did”: صدقْتَ، أحسنْتَ</span></div>
+    <div class="sign"><span class="ex">أ ن ي ت</span><span class="en">Present verb starts with one of these 4 letters (“أنيت”): أزور، نُكرم، يؤمن، تجمع</span></div>
+    <div class="sign"><span class="ex">سـ / سوف</span><span class="en">Future: سـ + present verb: سأُعِدُّ = I will prepare</span></div>
+    <div class="sign"><span class="ex">قد / لم</span><span class="en">Only verbs come after these: قد جُبِلَ</span></div>
+  </div>
+
+  <div class="paper">
+    <h3>Word beginnings = will / and / so / let</h3>
+    <p class="en" style="margin:0 0 8px">Small letters stuck to the <b>front</b> of a word change its meaning. Split them off first: <b>سأُعِدُّ = سـ + أُعِدُّ = I will prepare</b>.</p>
+    <div class="scroll"><table class="tbl">
+      <tr><th>البداية</th><th class="en">Means</th><th>من النص</th></tr>
+      <tr><td><b>سـ</b></td><td class="en">will (future) — only before a present verb</td><td>سأُعِدُّ <span class="en">= I will prepare</span></td></tr>
+      <tr><td><b>و</b></td><td class="en">and</td><td>والنبي، ومن، وقد</td></tr>
+      <tr><td><b>فـ</b></td><td class="en">so / then</td><td>فقد، فهذه</td></tr>
+      <tr><td><b>لـ + verb</b></td><td class="en">let him… (an order) or so that…</td><td>ليصمت <span class="en">= let him be quiet</span>، ليتعلّموا <span class="en">= so that they learn</span></td></tr>
+      <tr><td><b>فلـ</b></td><td class="en">so let him…</td><td>فليُحسن، فليُكرم، فليقل</td></tr>
+      <tr><td><b>بـ</b></td><td class="en">with / in / about</td><td>بالله، بالجار</td></tr>
+      <tr><td><b>لـ + noun</b></td><td class="en">to / for</td><td>للجار، له</td></tr>
+    </table></div>
+    <h3 style="margin-top:12px">Who is doing it? أ · ن · ي · ت</h3>
+    <div class="scroll"><table class="tbl">
+      <tr><th>البداية</th><th class="en">Who</th><th>مثال</th></tr>
+      <tr><td><b>أ</b></td><td class="en">I</td><td>أزور، أدعو، أفكّر</td></tr>
+      <tr><td><b>نـ</b></td><td class="en">we</td><td>نُكرم الجار</td></tr>
+      <tr><td><b>يـ</b></td><td class="en">he (or they)</td><td>يؤمن، يمرّ</td></tr>
+      <tr><td><b>تـ</b></td><td class="en">she / you / it</td><td>تجمع</td></tr>
+    </table></div>
+    <div class="sign"><span class="ex">سـ + أ + عِدُّ</span><span class="en">will + I + prepare → I will prepare</span></div>
+  </div>
+
+  <div class="paper">
+    <h3>Word endings = my / his / our</h3>
+    <p class="en" style="margin:0 0 8px">A small ending stuck to a word tells you <b>whose</b> it is, or <b>who</b> the action is done to. Split the word: <b>أثاثه = أثاث + ـه = his furniture</b>.</p>
+    <div class="scroll"><table class="tbl">
+      <tr><th>النهاية</th><th class="en">Means</th><th>من النص</th></tr>
+      <tr><td><b>ـي</b></td><td class="en">my / me</td><td>أولادي <span class="en">= my children</span></td></tr>
+      <tr><td><b>ـكَ</b></td><td class="en">your</td><td>بيتُكَ <span class="en">= your house</span></td></tr>
+      <tr><td><b>ـه</b></td><td class="en">his / him</td><td>أثاثه، جاره، ضيفه، أزوره</td></tr>
+      <tr><td><b>ـها</b></td><td class="en">her</td><td>بيتُها <span class="en">= her house</span></td></tr>
+      <tr><td><b>ـنا</b></td><td class="en">our / us</td><td>أهلنا، طعامنا، أوصانا، منّا</td></tr>
+      <tr><td><b>ـهم</b></td><td class="en">their / them</td><td>بيتُهم <span class="en">= their house</span></td></tr>
+    </table></div>
+    <div class="sign"><span class="ex">on a noun</span><span class="en">= owner: جاره = his neighbour</span></div>
+    <div class="sign"><span class="ex">on a verb</span><span class="en">= who it is done to: أزوره = I visit him</span></div>
+    <div class="sign"><span class="ex">on بـ / لـ / على / من</span><span class="en">له = for him, عليه = on him, منّا = from us</span></div>
+    <div class="sign"><span class="ex">رأيتُه</span><span class="en">ـتُ = I, ـه = him → I saw him</span></div>
+  </div>
+
+  <div class="paper">
+    <h3>The 3 verb times</h3>
+    <div class="scroll"><table class="tbl">
+      <tr><th>الزمن</th><th class="en">Meaning</th><th>من النص</th></tr>
+      <tr><td><b>ماضٍ</b></td><td class="en">Past — he did</td><td>صدقَ، أوصى، جُبِلَ</td></tr>
+      <tr><td><b>مضارع</b></td><td class="en">Present — he does</td><td>يُنزِلُ، أزورُ، يؤمنُ</td></tr>
+      <tr><td><b>أمر</b></td><td class="en">Command — do it!</td><td>أحسِنْ، أكرِمْ، اصمُتْ</td></tr>
+    </table></div>
+    <p class="en" style="margin:10px 0 0;color:var(--soft)">In the hadith, <b>لـ + present verb</b> = an order: فَلْيُحسِنْ = “let him be kind”, لِيَصمُتْ = “let him stay quiet”.</p>
+  </div>
+
+  <div class="paper">
+    <h3>الحال — how was he?</h3>
+    <p class="en" style="margin:0">The words in brackets <b>(مؤيدًا)</b> and <b>(مبتسمًا)</b> are <b>حال</b>. A حال is a noun that tells us <b>how</b> someone was while doing the action. It answers <b>كيف؟</b> (how?) and usually ends in <b>ـًا</b>.</p>
+    <div class="sign"><span class="ex">قال أبو سالم مبتسمًا</span><span class="en">How did he speak? Smiling.</span></div>
+    <div class="sign"><span class="ex">قال أبو عبد الله مؤيدًا</span><span class="en">How did he speak? Agreeing.</span></div>
+  </div>
+
+  <div class="paper">
+    <h3>Verb → المصدر (the action as a noun)</h3>
+    <div class="scroll"><table class="tbl">
+      <tr><th>الفعل</th><th>المصدر</th><th class="en">Meaning</th></tr>
+      <tr><td>أحسنَ</td><td>إحسان</td><td class="en">kindness</td></tr>
+      <tr><td>أكرمَ</td><td>إكرام</td><td class="en">honouring</td></tr>
+      <tr><td>رحّبَ</td><td>ترحيب</td><td class="en">welcome</td></tr>
+      <tr><td>زارَ</td><td>زيارة</td><td class="en">a visit</td></tr>
+      <tr><td>أوصى</td><td>وصيّة</td><td class="en">advice</td></tr>
+    </table></div>
+  </div>
+
+  <div class="paper sort" id="sort"></div>
+  <div class="tipb"><span class="ic">🏠</span><span><b>Use it about your own life</b>Make one sentence with each rule: <span class="fam2">جاري اسمه …</span><span class="fam2">سأزور جدّي</span><span class="fam2">أُكرم ضيفي</span></span></div>
+</section>
+<style>
+.tip{display:flex;gap:14px;background:var(--paper);border-radius:18px;padding:14px 16px;margin-bottom:10px}
+.tip .num{flex:none;width:44px;height:44px;border-radius:50%;background:var(--acc);color:#fff;font-weight:800;font-size:22px;display:grid;place-items:center}
+.tip h3{margin:0;font-size:20px}.tip p{margin:2px 0 6px;color:var(--soft)}
+.fam{display:inline-block;background:light-dark(#efe2c2,#1d4a4f);border-radius:10px;padding:2px 10px;margin:3px 0 3px 6px;font-size:18px}
+.fam b{color:var(--acc);margin-inline-end:6px}
+.day{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer;min-height:44px}
+.day:last-child{border:0}.day input{width:24px;height:24px;accent-color:var(--ok);flex:none}
+.day:has(input:checked) span{text-decoration:line-through;opacity:.6}
+</style>
+<section id="v-tips" hidden>
+  <p class="qhead en">How to remember all these words</p>
+  <div class="tip"><div class="num">1</div><div><h3 class="en">Learn word families</h3><p class="en">Arabic words share the same letters. Learn one family and get 3 words for the price of 1.</p><div class="fam"><b>و ص ي</b> وصيّة · وصايا · أوصى</div><div class="fam"><b>ح س ن</b> أحسنَ · إحسان · فليحسن</div><div class="fam"><b>ك ر م</b> أكرمَ · إكرام · نُكرم</div></div></div><div class="tip"><div class="num">2</div><div><h3 class="en">Picture the story like a movie</h3><p class="en">A new neighbour gets out of a truck with his أثاث. Abu Salem comes مبتسمًا with a طبق of food, and his أولاد say salaam. Forgot a word? Rewind the movie.</p></div></div><div class="tip"><div class="num">3</div><div><h3 class="en">Learn opposites in pairs</h3><p class="en">Pairs stick better than single words.</p><div class="fam">إحسان ↔ إساءة</div><div class="fam">إكرام ↔ إهانة</div><div class="fam">يصمت ↔ يتحدّث</div><div class="fam">مبتسم ↔ عابس</div></div></div><div class="tip"><div class="num">4</div><div><h3 class="en">Say it, don’t just read it</h3><p class="en">Press Listen and repeat each word out loud 3 times. Your mouth helps your memory.</p></div></div><div class="tip"><div class="num">5</div><div><h3 class="en">Use it about your own life</h3><p class="en">Make a sentence about you: جاري اسمه … · أُكرم ضيفي · زرتُ جدّي البارحة</p></div></div><div class="tip"><div class="num">6</div><div><h3 class="en">Little and often</h3><p class="en">Short blocks with breaks work better than one long push. Follow tonight’s plan below.</p></div></div><div class="tip"><div class="num">7</div><div><h3 class="en">Be the teacher</h3><p class="en">Explain the story to Dad or Mum in English, then in Arabic. If you can teach it, you know it.</p></div></div>
+  <div class="paper"><h3 class="en" style="margin:0 0 4px">Tonight’s plan — exam tomorrow (≈ 90 min)</h3><label class="day"><input type="checkbox" data-d="0"><span><b class="en">15 min</b> <span class="en">1 · Story: guided reading, all 5 parts.</span></span></label><label class="day"><input type="checkbox" data-d="1"><span><b class="en">15 min</b> <span class="en">2 · Duolingo: lessons 1, 2, 3.</span></span></label><label class="day"><input type="checkbox" data-d="2"><span><b class="en">5 min</b> <span class="en">Break — drink water, move around.</span></span></label><label class="day"><input type="checkbox" data-d="3"><span><b class="en">15 min</b> <span class="en">2 · Duolingo: lessons 4, 5, 6.</span></span></label><label class="day"><input type="checkbox" data-d="4"><span><b class="en">15 min</b> <span class="en">Questions tab: answer all 12 out loud, then check.</span></span></label><label class="day"><input type="checkbox" data-d="5"><span><b class="en">10 min</b> <span class="en">Duolingo: 📝 Exam practice lesson.</span></span></label><label class="day"><input type="checkbox" data-d="6"><span><b class="en">10 min</b> <span class="en">Grammar: noun/verb game + الحال.</span></span></label><label class="day"><input type="checkbox" data-d="7"><span><b class="en">5 min</b> <span class="en">Before bed: Cards without a ✓.</span></span></label><label class="day"><input type="checkbox" data-d="8"><span><b class="en">Morning</b> <span class="en">Questions tab once more over breakfast.</span></span></label></div>
+</section>
+</div>
+
+<div class="pop" id="pop" role="dialog" aria-live="polite"></div>
+
+<script>
+{
+const W=[
+ {a:"وَصِيَّة",e:"advice / an important instruction",x:"Something important someone tells you to do.",pl:"وَصَايَا",sy:"نَصِيحَة"},
+ {a:"جَار",e:"neighbour",x:"The person who lives next to your house.",pl:"جِيرَان"},
+ {a:"البَارِحَة",e:"yesterday",x:"The day before today.",sy:"أَمْس",op:"غَدًا"},
+ {a:"يُنْزِلُ",e:"he is unloading / bringing down",x:"Taking things down from a truck.",op:"يَرْفَعُ"},
+ {a:"أَثَاث",e:"furniture",x:"Beds, chairs, tables, sofas…"},
+ {a:"وَقُور",e:"calm and respectable",x:"A serious, polite, well-behaved person.",op:"طَائِش"},
+ {a:"أَزُورُهُ",e:"(that) I visit him",x:"From زَارَ – يَزُورُ – زِيَارَة",sy:"أَذْهَبُ إِلَيْهِ"},
+ {a:"لا يَصِحُّ",e:"it is not right / not proper",x:"Something we should not do.",sy:"لا يَلِيقُ"},
+ {a:"تَرْحِيب",e:"welcome",x:"Saying أهلًا وسهلًا to someone new.",sy:"اسْتِقْبَال"},
+ {a:"أَوْصَانَا",e:"he advised us strongly",x:"From the same root as وَصِيَّة."},
+ {a:"مُؤَيِّدًا",e:"agreeing",x:"Saying “yes, you are right”.",sy:"مُوَافِقًا",op:"مُعَارِضًا"},
+ {a:"بَلَى",e:"yes, indeed",x:"Used to answer a question like “isn’t it?”"},
+ {a:"أَحْسَنْتَ",e:"well done!",x:"Said when someone does a good thing."},
+ {a:"يُؤْمِنُ",e:"believes (in Allah)",x:"From إِيمَان = faith.",op:"يَكْفُرُ"},
+ {a:"اليَوْم الآخِر",e:"the Last Day (Day of Judgement)",x:"The day everyone is judged for what they did.",sy:"يَوْم القِيَامَة"},
+ {a:"فَلْيُحْسِنْ",e:"let him be kind to",x:"From الإِحْسَان = doing good.",op:"فَلْيُسِئْ"},
+ {a:"فَلْيُكْرِمْ",e:"let him honour / be generous to",x:"Treat someone with respect and give them the best.",op:"فَلْيُهِنْ"},
+ {a:"ضَيْف",e:"guest",x:"A person who visits your home.",pl:"ضُيُوف",op:"مُضِيف"},
+ {a:"لِيَصْمُتْ",e:"let him stay silent",x:"Keep quiet if you can’t say something good.",sy:"لِيَسْكُتْ",op:"يَتَحَدَّثُ"},
+ {a:"مُبْتَسِمًا",e:"smiling",x:"With a smile on his face.",op:"عَابِسًا"},
+ {a:"صَدَقْتَ",e:"you are right (you said the truth)",x:"From الصِّدْق = truth.",op:"كَذَبْتَ"},
+ {a:"مَكَارِم الأَخْلاق",e:"the best manners / noble character",x:"Kindness, honesty, respect… all good behaviour.",sy:"حُسْن الخُلُق"},
+ {a:"جُبِلَ",e:"it is in their nature",x:"They grew up doing it naturally.",sy:"فُطِرَ"},
+ {a:"الإِحْسَان",e:"kindness / doing good",x:"Being good to others more than they expect.",op:"الإِسَاءَة"},
+ {a:"إِكْرَام",e:"honouring / treating generously",x:"Giving a guest respect and the best you have.",op:"إِهَانَة"},
+ {a:"عَادَاتُنَا الأَصِيلَة",e:"our original, long-held traditions",x:"Good habits our families have kept for a long time.",sy:"تَقَالِيدُنَا"},
+ {a:"سَأُعِدُّ",e:"I will prepare",x:"From أَعَدَّ – يُعِدُّ (to make ready, e.g. food).",sy:"سَأُجَهِّزُ"},
+ {a:"طَبَق",e:"a dish / plate of food",x:"A plate with food on it.",pl:"أَطْبَاق"},
+ {a:"أَدْعُو",e:"I invite / I call",x:"Here: he calls his children to come with him."},
+ {a:"لِيَتَعَلَّمُوا",e:"so that they learn",x:"The reason he takes his children with him."},
+ {a:"سَكَنَ",e:"calmed down / felt safe",x:"Two meanings: pain سكن = هدأ وخفّ (eased). A child سكن = اطمأنّ (felt safe)."}
+];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let known=new Set();
+try{known=new Set(JSON.parse(localStorage.getItem("jarKnown")||"[]"))}catch(e){}
+const save=()=>{try{localStorage.setItem("jarKnown",JSON.stringify([...known]))}catch(e){}};
+
+
+const T=[["n"],["n"],["n"],["v","مضارع",["أَنْزَلَ","يُنْزِلُ","أَنْزِلْ"]],["n"],["n"],["v","مضارع",["زَارَ","يَزُورُ","زُرْ"]],["v","مضارع",["صَحَّ","يَصِحُّ","—"]],["n"],["v","ماضٍ",["أَوْصَى","يُوصِي","أَوْصِ"]],["n","حال"],["h"],["v","ماضٍ",["أَحْسَنَ","يُحْسِنُ","أَحْسِنْ"]],["v","مضارع",["آمَنَ","يُؤْمِنُ","آمِنْ"]],["n"],["v","مضارع + لام الأمر",["أَحْسَنَ","يُحْسِنُ","أَحْسِنْ"]],["v","مضارع + لام الأمر",["أَكْرَمَ","يُكْرِمُ","أَكْرِمْ"]],["n"],["v","مضارع + لام الأمر",["صَمَتَ","يَصْمُتُ","اصْمُتْ"]],["n","حال"],["v","ماضٍ",["صَدَقَ","يَصْدُقُ","اصْدُقْ"]],["n"],["v","ماضٍ",["جُبِلَ","يُجْبَلُ","—"]],["n","مصدر"],["n","مصدر"],["n"],["v","مضارع (مستقبل)",["أَعَدَّ","يُعِدُّ","أَعِدَّ"]],["n"],["v","مضارع",["دَعَا","يَدْعُو","ادْعُ"]],["v","مضارع",["تَعَلَّمَ","يَتَعَلَّمُ","تَعَلَّمْ"]],["v","ماضٍ",["سَكَنَ","يَسْكُنُ","اسْكُنْ"]]];
+W.forEach((w,i)=>{const t=T[i]||["n"];w.t=t[0];w.k=t[1];w.f=t[2]});
+const TN={n:"اسم · noun",v:"فعل · verb",h:"حرف · particle"};
+const gram=w=>`<div class="chips"><span class="ty ${w.t}">${TN[w.t]}${w.k?" · "+esc(w.k):""}</span></div>`+(w.f?`<div class="forms"><div><small class="en">Past · ماضٍ</small><b>${esc(w.f[0])}</b><small class="en">he did</small></div><div><small class="en">Present · مضارع</small><b>${esc(w.f[1])}</b><small class="en">he does</small></div><div><small class="en">Command · أمر</small><b>${esc(w.f[2])}</b><small class="en">do it!</small></div></div>`:"");
+document.querySelectorAll(".story b").forEach(b=>b.dataset.t=W[+b.dataset.i].t);
+
+const SFX={1:[[["بـ","about","p"],["الجار","the neighbour","s"]],"about the neighbour","In the story: بالجار"],
+4:[[["أثاث","furniture","s"],["ـه","his","x"]],"his furniture","In the story: أثاثه"],
+6:[[["أ","I","p"],["زورُ","visit","s"],["ـه","him","x"]],"I visit him","أ at the start = I"],
+9:[[["أوصى","advised","s"],["ـنا","us","x"]],"he advised us",""],
+12:[[["أحسن","did well","s"],["ـتَ","you","x"]],"you did well → well done!",""],
+15:[[["فـ","so","p"],["لـ","let","p"],["يُحسِن","him be kind","s"]],"so let him be kind","لـ + present verb = an order: let him…"],
+16:[[["فـ","so","p"],["لـ","let","p"],["يُكرِم","him honour","s"]],"so let him honour","لـ + present verb = an order: let him…"],
+17:[[["ضيف","guest","s"],["ـه","his","x"]],"his guest","In the story: ضيفه"],
+18:[[["لـ","let","p"],["يصمت","him be quiet","s"]],"let him stay silent","لـ + present verb = an order"],
+20:[[["صدق","told the truth","s"],["ـتَ","you","x"]],"you told the truth → you’re right",""],
+25:[[["عادات","traditions","s"],["ـنا","our","x"]],"our traditions",""],
+26:[[["سـ","will","p"],["أُعِدُّ","I prepare","s"]],"I will prepare","سـ before a present verb = will (future)"],
+28:[[["أ","I","p"],["دعو","invite / call","s"]],"I invite","أ at the start = I"],
+29:[[["لـ","so that","p"],["يتعلّموا","they learn","s"]],"so that they learn","لـ here = so that (the reason)"]};
+const PR={ra:[[["رأى","saw","s"],["ـتُ","I","x"],["ـه","him","x"]],"I saw him","ـتُ = I (who did it), ـه = him"],
+mn:[[["من","from","s"],["ـنا","us","x"]],"from us",""],jr:[[["جار","neighbour","s"],["ـه","his","x"]],"his neighbour",""],
+al:[[["على","on / to","s"],["ـه","him","x"]],"on him / to him",""],lh:[[["لـ","for","p"],["ـه","him","x"]],"for him",""],
+ah:[[["أهل","people / family","s"],["ـنا","our","x"]],"our people",""],tm:[[["طعام","food","s"],["ـنا","our","x"]],"our food",""],
+aw:[[["أولاد","children","s"],["ـي","my","x"]],"my children",""]};
+const GP={"أفكر":[[["أ","I","p"],["فكّر","think","s"]],"I am thinking"],"يمر":[[["يـ","he / it","p"],["مرّ","pass","s"]],"it passes"],"والنبي":[[["و","and","p"],["النبي","the Prophet","s"]],"and the Prophet"],
+"فقد":[[["فـ","for / so","p"],["قد","indeed","s"]],"for indeed"],"ومن":[[["و","and","p"],["من","whoever","s"]],"and whoever"],"بالله":[[["بـ","in","p"],["الله","Allah","s"]],"in Allah"],
+"واليوم":[[["و","and","p"],["اليوم","the Day","s"]],"and the Day"],"فليقل":[[["فـ","so","p"],["لـ","let","p"],["يقل","him say","s"]],"so let him say"],"وقد":[[["و","and","p"],["قد","indeed","s"]],"and indeed"],
+"للجار":[[["لـ","to","p"],["الجار","the neighbour","s"]],"to the neighbour"],"فهذه":[[["فـ","so","p"],["هذه","these","s"]],"so these"],"ليسلموا":[[["لـ","so that","p"],["يسلّموا","they greet","s"]],"so that they greet him"],
+"نكرم":[[["نـ","we","p"],["كرم","honour","s"]],"we honour"],"تجمع":[[["تـ","she / it","p"],["جمع","gather","s"]],"it brings together"],"يؤمن":[[["يـ","he","p"],["ؤمن","believe","s"]],"he believes"],"وسلم":[[["و","and","p"],["سلّم","peace","s"]],"and peace"]};
+const sfxBox=x=>`<div class="sfx"><div class="en" style="font-size:13px;font-weight:800;color:var(--acc);margin-bottom:4px">WORD PARTS</div><div class="parts">${x[0].map(([a,m,c])=>`<span class="pt ${c}"><b>${esc(a)}</b><small class="en">${esc(m)}</small></span>`).join('<i class="plus">+</i>')}</div><div class="m en" style="font-size:18px;margin-top:6px">= ${esc(x[1])}</div>${x[2]?`<div class="x en">${esc(x[2])}</div>`:""}</div>`;
+const say=t=>{if(window.arSay)return window.arSay(t);try{const u=new SpeechSynthesisUtterance(t);u.lang="ar-SA";u.rate=.8;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}};
+const extra=w=>[w.pl&&`الجمع: ${w.pl}`,w.sy&&`المرادف: ${w.sy}`,w.op&&`الضد: ${w.op}`].filter(Boolean).map(t=>`<span class="chip">${esc(t)}</span>`).join("");
+
+const prog=()=>{
+  document.getElementById("progTxt").textContent=`Learned ${known.size} of ${W.length} words`;
+  document.getElementById("progBar").style.width=(known.size/W.length*100)+"%";
+  document.querySelectorAll(".story b").forEach(b=>b.classList.toggle("known",known.has(+b.dataset.i)));
+};
+
+/* Story pop-up */
+const pop=document.getElementById("pop");
+const openPop=i=>{
+  const w=W[i];
+  pop.innerHTML=`<div class="w">${esc(w.a)}</div><div class="m en">${esc(w.e)}</div><div class="x en">${esc(w.x)}</div><div class="chips">${extra(w)}</div>${SFX[i]?sfxBox(SFX[i]):""}${gram(w)}
+  <div class="row"><button class="btn" data-say="${i}">Listen</button><button class="btn ${known.has(i)?"alt":"good"}" data-know="${i}">${known.has(i)?"Learn again":"I know it ✓"}</button><button class="btn alt" data-close>Close</button></div>`;
+  pop.classList.add("on");
+  say(w.a);
+};
+document.querySelectorAll(".story b").forEach(b=>b.addEventListener("click",()=>openPop(+b.dataset.i)));
+document.querySelectorAll(".story i.pr").forEach(el=>el.addEventListener("click",()=>{
+  pop.innerHTML=`<div class="w">${esc(el.textContent)}</div>${sfxBox(PR[el.dataset.p])}<div class="row"><button class="btn alt" data-close>Close</button></div>`;
+  pop.classList.add("on");say(el.textContent);
+}));
+pop.addEventListener("click",e=>{
+  const t=e.target.closest("button");if(!t)return;
+  if(t.dataset.say)say(W[+t.dataset.say].a);
+  if(t.dataset.sayt)say(t.dataset.sayt);
+  if(t.dataset.know){const i=+t.dataset.know;known.has(i)?known.delete(i):known.add(i);save();prog();renderDeck();openPop(i)}
+  if("close" in t.dataset)pop.classList.remove("on");
+});
+
+/* Flashcards */
+const deck=document.getElementById("deck");
+const renderDeck=()=>{
+  deck.innerHTML=W.map((w,i)=>`<div class="card" data-i="${i}" tabindex="0">
+   ${known.has(i)?'<span class="tick en">✓ Learned</span>':""}
+   <div class="front"><div class="w">${esc(w.a)}</div><div class="hint en">Tap to see the meaning · ${i+1}/${W.length}</div></div>
+   <div class="back"><div class="w" style="font-size:30px">${esc(w.a)}</div><div class="m en">${esc(w.e)}</div><div class="hint en">${esc(w.x)}</div><div class="chips" style="justify-content:center">${extra(w)}</div>${SFX[i]?sfxBox(SFX[i]):""}${gram(w)}
+   <div class="row" style="justify-content:center"><button class="btn" data-say="${i}">Listen</button><button class="btn ${known.has(i)?"alt":"good"}" data-know="${i}">${known.has(i)?"Learn again":"I know it ✓"}</button></div></div></div>`).join("");
+};
+deck.addEventListener("click",e=>{
+  const b=e.target.closest("button"),c=e.target.closest(".card");
+  if(b){e.stopPropagation();
+    if(b.dataset.say)say(W[+b.dataset.say].a);
+    if(b.dataset.know){const i=+b.dataset.know;known.has(i)?known.delete(i):known.add(i);save();prog();const x=deck.scrollLeft;renderDeck();deck.scrollLeft=x}
+    return}
+  if(c){c.classList.toggle("flip");if(c.classList.contains("flip"))say(W[+c.dataset.i].a)}
+});
+const step=d=>{const cs=[...deck.children];const r=deck.getBoundingClientRect();let cur=cs.findIndex(c=>{const b=c.getBoundingClientRect();return b.right>r.left+20&&b.left<r.right-20});cur=Math.max(0,Math.min(cs.length-1,cur+d));cs[cur].scrollIntoView({behavior:"smooth",inline:"center",block:"nearest"})};
+document.getElementById("next").onclick=()=>step(1);
+document.getElementById("prev").onclick=()=>step(-1);
+
+/* Quiz */
+const shuf=a=>a.map(v=>[Math.random(),v]).sort((p,q)=>p[0]-q[0]).map(p=>p[1]);
+const qz=document.getElementById("quiz");
+let Q=[],qi=0,sc=0;
+const build=()=>{
+  const qs=[];
+  W.forEach((w,i)=>{
+    qs.push({w:w.a,ask:"What does this word mean?",ans:w.e,opts:shuf(W.filter((_,j)=>j!==i)).slice(0,3).map(o=>o.e),en:1});
+    if(w.sy)qs.push({w:w.a,ask:"Pick the synonym (مرادف) — same meaning",ans:w.sy,opts:shuf(W.filter(o=>o.sy&&o!==w)).slice(0,3).map(o=>o.sy)});
+    if(w.op)qs.push({w:w.a,ask:"Pick the opposite (ضد)",ans:w.op,opts:shuf(W.filter(o=>o.op&&o!==w)).slice(0,3).map(o=>o.op)});
+    if(w.pl)qs.push({w:w.a,ask:"What is the plural (جمع)?",ans:w.pl,opts:["جِيرَان","ضُيُوف","وَصَايَا","أَطْبَاق","أَثَاثَات","وُقَرَاء"].filter(p=>p!==w.pl).slice(0,3)});
+  });
+  Q=shuf(qs).slice(0,15);qi=0;sc=0;showQ();
+};
+const showQ=()=>{
+  if(qi>=Q.length){
+    const st=sc>=13?"⭐⭐⭐":sc>=9?"⭐⭐":"⭐";
+    qz.innerHTML=`<div class="done"><div class="big">${sc}/${Q.length}</div><p style="font-size:30px;margin:6px 0">${st}</p><p><span class="en">${sc>=13?"Excellent! Word champion!":sc>=9?"Very good, keep going!":"Review the cards and try again."}</span></p><button class="btn" id="again"><span class="en">New quiz</span></button></div>`;
+    document.getElementById("again").onclick=build;return}
+  const q=Q[qi];const opts=shuf([q.ans,...q.opts]);
+  qz.innerHTML=`<div class="score"><span class="en">Question ${qi+1} of ${Q.length}</span><span class="en">Score: ${sc}</span></div>
+   <h2>${esc(q.w)}</h2><p class="ask en">${esc(q.ask)}</p>
+   <div class="opts">${opts.map(o=>`<button class="${q.en?"en":""}" data-o="${esc(o)}">${esc(o)}</button>`).join("")}</div>`;
+  say(q.w);
+  qz.querySelectorAll(".opts button").forEach(b=>b.onclick=()=>{
+    const ok=b.dataset.o===q.ans;if(ok)sc++;
+    qz.querySelectorAll(".opts button").forEach(x=>{x.disabled=true;if(x.dataset.o===q.ans)x.classList.add("right")});
+    if(!ok)b.classList.add("wrong");
+    setTimeout(()=>{qi++;showQ()},ok?800:1600);
+  });
+};
+
+/* Tabs */
+const views={learn:"v-learn",read:"v-read",cards:"v-cards",quiz:"v-quiz",qa:"v-qa",gr:"v-gr",tips:"v-tips"};
+document.querySelectorAll(".tabs button").forEach(t=>t.onclick=()=>{
+  document.querySelectorAll(".tabs button").forEach(x=>x.setAttribute("aria-selected",x===t));
+  Object.entries(views).forEach(([k,id])=>document.getElementById(id).hidden=k!==t.dataset.v);
+  pop.classList.remove("on");
+  if(t.dataset.v==="quiz")build();
+});
+
+
+
+const GL={"مراجعة":["review","n"],"وصية":["advice","n"],"جار":["neighbour","n"],
+"أبو":["father of — used in men’s names","n"],"سالم":["Salem (a name)","n"],"عبد":["servant of — عبد الله = Abdullah (a name)","n"],"الله":["Allah","n"],
+"نعم":["yes","h"],"يبدو":["he seems / looks","v",["بَدَا","يَبْدُو","—"]],"رجلا":["a man","n","plural: رِجال"],
+"أفكر":["I am thinking","v",["فَكَّرَ","يُفَكِّرُ","فَكِّرْ"]],"أن":["to / that","h"],"هذا":["this (for a boy or thing)","n","هذا المساء = this evening"],
+"المساء":["the evening","n","opposite: الصَّباح (the morning)"],"يمر":["passes / goes by","v",["مَرَّ","يَمُرُّ","مُرَّ"]],
+"اليوم":["the day / today","n"],"الأول":["the first","n"],"دون":["without","n"],"والنبي":["and the Prophet","n","و = and"],
+"ﷺ":["peace and blessings be upon him","n","said after the Prophet’s name"],"صلى":["blessings be","v","صلى الله عليه وسلم = peace and blessings be upon him (said after the Prophet’s name)"],"عليه":["on him / upon him","h"],"وسلم":["and peace","v","صلى الله عليه وسلم = peace and blessings be upon him"],"أليس":["isn’t (it)?","v"],"كذلك":["like that / so","n","أليس كذلك؟ = isn’t that right?"],
+"فقد":["for indeed","h","فـ + قد"],"قال":["he said","v",["قالَ","يَقُولُ","قُلْ"]],"من":["whoever / from","n","In the hadith: whoever. In «من طعامنا»: from."],
+"ومن":["and whoever","n","و = and"],"كان":["was / is","v",["كانَ","يَكُونُ","كُنْ"]],"يؤمن":["believes","v",["آمَنَ","يُؤْمِنُ","آمِنْ"]],
+"بالله":["in Allah","n","بـ (in) + الله"],"واليوم":["and the Day","n","و = and"],"الآخر":["the Last","n","اليوم الآخر = the Last Day"],
+"إلى":["to","h"],"فليقل":["let him say","v",["قالَ","يَقُولُ","قُلْ"]],"خيرا":["good (things)","n","opposite: شَرًّا (bad)"],"أو":["or","h"],"و":["and","h"],
+"هذه":["this / these (for a girl or things)","n"],"تجمع":["brings together / collects","v",["جَمَعَ","يَجْمَعُ","اجْمَعْ"]],"وقد":["and indeed","h","و + قد"],
+"في":["in","h"],"الكويت":["Kuwait","n"],"على":["on","h","جُبل على = raised to do"],"للجار":["to the neighbour","n","لـ (to) + الجار"],
+"الضيف":["the guest","n"],"فهذه":["so these","n","فـ (so) + هذه"],"ليسلموا":["so they greet him (say salaam)","v",["سَلَّمَ","يُسَلِّمُ","سَلِّمْ"]],
+"كيف":["how","n","a question word"],"نكرم":["we honour","v",["أَكْرَمَ","يُكْرِمُ","أَكْرِمْ"]],"الجار":["the neighbour","n"]};
+const nm=t=>t.replace(/[ً-ْـٰ]/g,"");
+const story=document.querySelector(".story");
+const walker=document.createTreeWalker(story,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement.closest("b,i,button,.tr,p.en")?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
+const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
+nodes.forEach(n=>{
+  const parts=n.textContent.split(/([ء-يً-ْـٰﷺ]+)/);
+  if(parts.length<2)return;
+  const f=document.createDocumentFragment();
+  parts.forEach((t,k)=>{
+    if(k%2&&GL[nm(t)]){const sp=document.createElement("span");sp.className="g";sp.tabIndex=0;sp.textContent=t;f.appendChild(sp)}
+    else f.appendChild(document.createTextNode(t));
+  });
+  n.replaceWith(f);
+});
+story.addEventListener("click",e=>{
+  const g=e.target.closest(".g");if(!g)return;
+  const d=GL[nm(g.textContent)];
+  const w={t:d[1],f:Array.isArray(d[2])?d[2]:null};
+  const note=typeof d[2]==="string"?d[2]:"";
+  pop.innerHTML=`<div class="w">${esc(g.textContent)}</div><div class="m en">${esc(d[0])}</div>${note?`<div class="x en">${esc(note)}</div>`:""}${GP[nm(g.textContent)]?sfxBox(GP[nm(g.textContent)]):""}${gram(w)}<div class="row"><button class="btn" data-sayt="${esc(g.textContent)}">Listen</button><button class="btn alt" data-close>Close</button></div>`;
+  pop.classList.add("on");say(g.textContent);
+});
+document.getElementById("trBtn").onclick=e=>{const on=e.target.textContent==="Show English";document.querySelectorAll(".story .tr").forEach(p=>p.hidden=!on);e.target.textContent=on?"Hide English":"Show English"};
+const days=document.querySelectorAll(".day input");let dd=[];
+try{dd=JSON.parse(localStorage.getItem("jarDays")||"[]")}catch(e){}
+days.forEach(c=>{c.checked=dd.includes(+c.dataset.d);c.onchange=()=>{dd=[...days].filter(x=>x.checked).map(x=>+x.dataset.d);try{localStorage.setItem("jarDays",JSON.stringify(dd))}catch(e){}}});
+
+const BIRD=document.querySelector(".hello .bird").outerHTML;
+const LS=[{t:"The new neighbour",w:[1,2,3,4,5]},{t:"Welcome!",w:[6,7,8,9,0]},{t:"The hadith",w:[13,14,15,16,17,18]},{t:"Agreeing & smiling",w:[10,11,12,19,20]},{t:"Good manners",w:[21,22,23,24,25]},{t:"A plate for the neighbour",w:[26,27,28,29,30]},{t:"Exam practice",ex:1}];
+const CZ={2:["رأيته ___ يُنزل أثاثه.","البارحة"],3:["رأيته البارحة ___ أثاثه.","يُنزل"],4:["رأيته البارحة ينزل ___.","أثاثه"],5:["يبدو رجلًا ___.","وقورًا"],6:["أفكر أن ___ هذا المساء.","أزوره"],7:["___ أن يمر عليه اليوم الأول دون ترحيب.","لا يصح"],8:["لا يصح أن يمر اليوم الأول دون ___ منا.","ترحيب"],9:["والنبي ﷺ ___ بالجار.","أوصانا"],1:["أوصانا النبي ﷺ بـ___.","الجار"],0:["هذه ___ تجمع مكارم الأخلاق.","الوصايا"],13:["من كان ___ بالله واليوم الآخر.","يؤمن"],14:["من كان يؤمن بالله و___.","اليوم الآخر"],15:["من كان يؤمن بالله واليوم الآخر ___ إلى جاره.","فليُحسن"],16:["من كان يؤمن بالله واليوم الآخر ___ ضيفه.","فليُكرم"],17:["فليُكرم ___.","ضيفه"],18:["فليقل خيرًا أو ___.","ليصمت"],11:["أليس كذلك؟ — ___، أحسنت.","بلى"],12:["بلى، ___!","أحسنت"],19:["قال أبو سالم ___: صدقت.","مبتسمًا"],10:["قال أبو عبد الله ___: بلى.","مؤيدًا"],20:["أبو سالم مبتسمًا: ___.","صدقت"],21:["هذه الوصايا تجمع ___.","مكارم الأخلاق"],22:["وقد ___ أهلنا في الكويت على الإحسان.","جُبل"],23:["جُبل أهلنا على ___ للجار.","الإحسان"],24:["الإحسان للجار و___ الضيف.","إكرام"],25:["فهذه ___.","عاداتنا الأصيلة"],26:["___ له طبقًا من طعامنا.","سأُعِدُّ"],27:["سأُعِدُّ له ___ من طعامنا.","طبقًا"],28:["و___ أولادي ليسلّموا عليه.","أدعو"],29:["___ كيف نُكرم الجار.","ليتعلّموا"],30:["أخذ المريض الدواء فـ___ الألم.","سكن"]};
+const SB=[[0,"He seems like a respectable man.","يبدو رجلًا وقورًا","هذا ضيف"],[0,"I saw him yesterday.","رأيته البارحة","المساء"],[1,"I am thinking of visiting him this evening.","أفكر أن أزوره هذا المساء","البارحة"],[2,"Let him honour his guest.","فليكرم ضيفه","جاره"],[2,"Let him say good or stay silent.","فليقل خيرًا أو ليصمت","يتحدث"],[3,"Yes indeed, well done!","بلى أحسنت","صدقت"],[4,"These teachings gather the best manners.","هذه الوصايا تجمع مكارم الأخلاق","هذا"],[5,"I will prepare a plate for him.","سأعد له طبقًا","أدعو"]];
+const EXQ=[["لماذا أراد أبو سالم زيارة جاره الجديد في اليوم الأول؟","لكي يرحّب به، لأن النبي ﷺ أوصانا بالجار.","c"],["دلّل على حرص أبي سالم على تطبيق وصايا الرسول ﷺ.","زيارة الجار الجديد، وإعداد الطعام له، ومرافقة أولاده معه.","c"],["اذكر الوصايا التي تجمع مكارم الأخلاق.","الإحسان إلى الجار – إكرام الضيف – قول الخير.","c"],["لماذا حرص أبو سالم على اصطحاب أولاده معه؟","ليتعلّموا كيف يكون الإحسان إلى الجار.","c"],["ضع عنوانًا يعبّر عن مضمون حديث النبي ﷺ.","وصايا لا تُنسى.","c"],["أكمل: وصايا الرسول ﷺ ...","أساس تماسك المجتمع وترابطه.","c"],["ضدّ: الإحسان","الإساءة","l"],["ضدّ: إكرام","إهانة","l"],["ضدّ: يصمت","يتحدّث","l"],["جمع: وصيّة","وصايا","l"],["جمع: الجار","الجيران","l"],["معنى (سكن) في: فسكن الألم","هدأ وخفّ","l"],["معنى (سكن) في: سكن الطفل عند سماع صوت أمّه","اطمأنّ","l"]];
+const CANSAY="speechSynthesis" in window;
+const uniq=a=>[...new Set(a)];
+const gen=li=>{
+  const L=LS[li];
+  if(L.ex)return shuf(EXQ).map(q=>({k:"mc",p:"Choose the correct answer",big:q[0],ar:1,ans:q[1],opts:shuf([q[1],...shuf(EXQ.filter(x=>x!==q&&x[2]===q[2]).map(x=>x[1])).slice(0,q[2]==="c"?2:3)])}));
+  const ws=L.w,ex=[];
+  const near=i=>uniq(shuf(ws.filter(j=>j!==i)).concat(shuf(W.map((_,j)=>j).filter(j=>j!==i))));
+  ws.forEach((i,n)=>{
+    const w=W[i],nb=near(i).slice(0,3),kind=n%3;
+    if(kind===0)ex.push({k:"mc",p:"What does this mean?",big:w.a,say:w.a,ans:w.e,opts:shuf([w.e,...nb.map(j=>W[j].e)])});
+    else if(kind===1)ex.push({k:"mc",p:"Choose the Arabic for:",big:w.e,enb:1,ar:1,ans:w.a,opts:shuf([w.a,...nb.map(j=>W[j].a)])});
+    else ex.push(CANSAY?{k:"listen",p:"Listen and choose what you hear",say:w.a,ar:1,ans:w.a,opts:shuf([w.a,...nb.map(j=>W[j].a)])}:{k:"mc",p:"What does this mean?",big:w.a,ans:w.e,opts:shuf([w.e,...nb.map(j=>W[j].e)])});
+  });
+  shuf(ws.filter(i=>CZ[i])).slice(0,3).forEach(i=>{const c=CZ[i];const d=uniq(shuf(ws.concat(shuf(Object.keys(CZ).map(Number)))).filter(j=>j!==i&&CZ[j]).map(j=>CZ[j][1])).filter(x=>x!==c[1]).slice(0,3);ex.push({k:"mc",p:"Fill in the blank",big:c[0],ar:1,ans:c[1],opts:shuf([c[1],...d])})});
+  const g=ws.find(i=>W[i].op);
+  if(g!==undefined){const w=W[g];ex.push({k:"mc",p:"Pick the opposite (ضد)",big:w.a,ar:1,ans:w.op,opts:shuf([w.op,...uniq(shuf(W.filter(o=>o.op&&o!==w).map(o=>o.op))).slice(0,3)])})}
+  SB.filter(b=>b[0]===li).forEach(b=>ex.push({k:"build",p:"Build the sentence in Arabic",big:b[1],enb:1,ans:b[2],tiles:shuf([...b[2].split(" "),...b[3].split(" ")])}));
+  const first=ex.shift();
+  return [first,{k:"match",ws},...shuf(ex)];
+};
+let ST={xp:0,streak:0,last:"",day:"",dxp:0,done:[]};
+try{ST=Object.assign(ST,JSON.parse(localStorage.getItem("jarLearn")||"{}"))}catch(e){}
+const saveST=()=>{try{localStorage.setItem("jarLearn",JSON.stringify(ST))}catch(e){}};
+const dstr=o=>{const d=new Date();d.setDate(d.getDate()-o);return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()};
+const renderLearn=()=>{
+  const alive=ST.last===dstr(0)||ST.last===dstr(1);
+  document.getElementById("stStreak").textContent=alive?ST.streak:0;
+  document.getElementById("stXp").textContent=ST.xp;
+  const dx=ST.day===dstr(0)?ST.dxp:0;
+  document.getElementById("stGoal").textContent=Math.min(dx,20);
+  document.getElementById("goalBar").style.width=Math.min(100,dx/20*100)+"%";
+  const cur=LS.findIndex((_,i)=>!ST.done.includes(i));
+  document.getElementById("path").innerHTML=LS.map((l,i)=>{
+    const st=ST.done.includes(i)?"done":i===cur?"cur":"lock";
+    const x=Math.round(Math.sin(i*1.1)*70);
+    return `<div class="node ${st}" style="transform:translateX(${x}px)">${st==="cur"?'<span class="go en">START</span>':""}<button data-l="${i}" aria-label="${esc(l.t)}">${st==="done"?"★":st==="lock"?"🔒":l.ex?"📝":i+1}</button><small class="en">${esc(l.t)}</small></div>`}).join("");
+  document.getElementById("rioSay").textContent=cur<0?"You finished every lesson! Replay any star to keep your streak.":ST.done.length?"Welcome back! Ready for the next lesson?":"Hi, I’m Rio! Tap the glowing circle to start.";
+};
+document.getElementById("path").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.closest(".lock"))return;startL(+b.dataset.l)});
+let AC;const beep=ok=>{try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;o.connect(g);g.connect(AC.destination);o.frequency.setValueAtTime(ok?660:240,t);o.frequency.setValueAtTime(ok?880:180,t+.1);g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.3);o.start(t);o.stop(t+.32)}catch(e){}};
+const LZ=document.getElementById("lesson"),LB=document.getElementById("lbody"),BOT=document.getElementById("lbot"),CHK=document.getElementById("chk"),FB=document.getElementById("fb");
+let S=null;
+const startL=li=>{S={li,q:gen(li),i:0,h:5,ok:0,n:0,mode:"check"};LZ.hidden=false;document.body.style.overflow="hidden";showL()};
+const closeL=()=>{LZ.hidden=true;document.body.style.overflow="";S=null;renderLearn()};
+document.getElementById("lx").onclick=closeL;
+const setBot=(c,html,btn,en)=>{BOT.className="lbot"+(c?" "+c:"");FB.innerHTML=html;CHK.textContent=btn;CHK.disabled=!en};
+const showL=()=>{
+  if(S.i>=S.q.length)return endL(true);
+  const e=S.q[S.i];S.sel=null;S.mode="check";
+  document.getElementById("lbar").style.width=(S.i/S.q.length*100)+"%";
+  document.getElementById("lh").textContent="❤ "+S.h;
+  setBot("","","Check",false);
+  const hasH=window.HELP&&e.big&&!/^[\x00-\x7F]/.test(e.big)&&HELP.has(e.big)&&(e.k==="mc"||e.k==="build");
+  let h=`<div class="p en">${esc(e.p)}${hasH?` <button class="hbtn" data-help="1">💡 Explain</button>`:""}</div><div class="hbox" id="hbox"></div>`;
+  if(e.k==="mc"){
+    h+=`<div class="big ${e.enb?"enb en":""}">${e.say?`<button class="spk" data-s="${esc(e.say)}">🔊</button>`:""}<span>${esc(e.big)}</span></div><div class="tiles">${e.opts.map(o=>`<button class="tile ${e.ar?"":"en"}" data-o="${esc(o)}">${esc(o)}</button>`).join("")}</div>`;
+  }else if(e.k==="listen"){
+    h+=`<div class="big"><button class="spk huge" data-s="${esc(e.say)}">🔊</button></div><div class="tiles">${e.opts.map(o=>`<button class="tile" data-o="${esc(o)}">${esc(o)}</button>`).join("")}</div>`;
+  }else if(e.k==="match"){
+    S.left=e.ws.length;
+    h=`<div class="p en">Tap the matching pairs</div><div class="match"><div>${shuf(e.ws).map(i=>`<button class="tile" data-m="${i}" data-side="a">${esc(W[i].a)}</button>`).join("")}</div><div>${shuf(e.ws).map(i=>`<button class="tile en" data-m="${i}" data-side="e">${esc(W[i].e)}</button>`).join("")}</div></div>`;
+  }else if(e.k==="build"){
+    h+=`<div class="big enb en">${esc(e.big)}</div><div class="ansrow" id="ansrow"></div><div class="bank" id="bank">${e.tiles.map((t,k)=>`<button class="tile" data-k="${k}">${esc(t)}</button>`).join("")}</div>`;
+  }
+  LB.innerHTML=h;LB.scrollTop=0;
+  if(e.say)say(e.say);
+};
+LB.addEventListener("click",ev=>{
+  const b=ev.target.closest("button");if(!b||!S||S.mode!=="check")return;
+  const e=S.q[S.i];
+  if(b.dataset.s){say(b.dataset.s);return}
+  if(b.dataset.help){const x=document.getElementById("hbox");x.innerHTML=x.innerHTML?"":HELP.explain(e.big);return}
+  if(b.closest(".hbox"))return;
+  if(e.k==="mc"||e.k==="listen"){LB.querySelectorAll(".tile").forEach(t=>t.classList.toggle("sel",t===b));S.sel=b.dataset.o;CHK.disabled=false;if(e.ar)say(b.dataset.o)}
+  else if(e.k==="match"){
+    if(b.dataset.side==="a")say(b.textContent);
+    const other=LB.querySelector(`.tile.sel[data-side="${b.dataset.side==="a"?"e":"a"}"]`);
+    LB.querySelectorAll(`.tile.sel[data-side="${b.dataset.side}"]`).forEach(t=>t.classList.remove("sel"));
+    if(!other){b.classList.add("sel");return}
+    if(other.dataset.m===b.dataset.m){[b,other].forEach(t=>{t.classList.remove("sel");t.classList.add("done")});beep(true);if(--S.left===0){S.ok++;S.n++;S.mode="next";setBot("ok",'<span class="en">All matched!</span>',"Continue",true)}}
+    else{[b,other].forEach(t=>{t.classList.remove("sel");t.classList.add("bad");setTimeout(()=>t.classList.remove("bad"),500)});beep(false)}
+  }else if(e.k==="build"){
+    const row=document.getElementById("ansrow"),bank=document.getElementById("bank");
+    (b.parentElement===bank?row:bank).appendChild(b);say(b.textContent);
+    CHK.disabled=!row.children.length;
+  }
+});
+const praise=["Great!","Awesome!","Nice one!","Correct!","You got it!"];
+CHK.onclick=()=>{
+  if(!S)return;
+  if(S.mode==="next"){S.i++;return showL()}
+  const e=S.q[S.i];
+  const got=e.k==="build"?[...document.getElementById("ansrow").children].map(t=>t.textContent).join(" "):S.sel;
+  const ok=got===e.ans;S.n++;
+  if(ok){S.ok++;beep(true);setBot("ok",`<span class="en">${praise[Math.floor(Math.random()*praise.length)]}</span>`,"Continue",true)}
+  else{beep(false);S.h--;S.q.push(Object.assign({},e,{opts:e.opts&&shuf(e.opts),tiles:e.tiles&&shuf(e.tiles)}));
+    document.getElementById("lh").textContent="❤ "+S.h;
+    const mm=window.HELP&&S.sel?HELP.meaning(S.sel):"";setBot("bad",`<span class="en">Correct answer:</span><small>${esc(e.ans)}</small>${mm?`<small class="en" style="font-weight:600;color:var(--soft)">You chose an answer that means: “${esc(mm)}”</small>`:""}`,"Continue",true)}
+  S.mode="next";
+  if(S.h<=0){S.mode="dead";CHK.onclickDead=1}
+};
+const confetti=()=>{const c=["#f5a524","#e8553f","#43b05c","#2f7fd6","#ffd98a"];for(let k=0;k<40;k++){const d=document.createElement("i");d.className="conf";d.style.left=Math.random()*100+"vw";d.style.background=c[k%5];d.style.animationDelay=Math.random()*.6+"s";document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}};
+const endL=win=>{
+  document.getElementById("lbar").style.width="100%";
+  if(win){
+    const xp=10+(S.h===5?5:0);
+    ST.xp+=xp;if(ST.day!==dstr(0)){ST.day=dstr(0);ST.dxp=0}ST.dxp+=xp;
+    if(ST.last!==dstr(0)){ST.streak=ST.last===dstr(1)?ST.streak+1:1;ST.last=dstr(0)}
+    if(!ST.done.includes(S.li))ST.done.push(S.li);saveST();
+    (LS[S.li].w||[]).forEach(i=>known.add(i));save();prog();renderDeck();
+    const acc=Math.round(S.ok/S.n*100);
+    LB.innerHTML=`<div class="end">${BIRD}<h2 class="en">Lesson complete!</h2><div class="boxes"><div class="bx">+${xp}<small class="en">XP</small></div><div class="bx">${acc}%<small class="en">accuracy</small></div><div class="bx">🔥 ${ST.streak}<small class="en">day streak</small></div></div><p class="en">${S.h===5?"Perfect — no hearts lost!":"Well done! Keep going."}</p></div>`;
+    confetti();beep(true);
+  }else{
+    LB.innerHTML=`<div class="end">${BIRD}<h2 class="en">Out of hearts!</h2><p class="en">No problem — mistakes help you learn. Try the lesson again.</p></div>`;
+  }
+  setBot("","","Continue",true);S.mode="end";
+};
+CHK.addEventListener("click",()=>{if(S&&S.mode==="end")closeL()},true);
+const _chk=CHK.onclick;CHK.onclick=()=>{if(!S||S.mode==="end")return;if(S.mode==="dead")return endL(false);_chk()};
+renderLearn();
+
+const GD=document.getElementById("guide"),STY=document.querySelector(".story");
+const PS=[...STY.querySelectorAll(":scope > p:not(.en)")];
+const GT=[["Meet the story","This story is a chat between two neighbours, <b>Abu Salem</b> (أبو سالم) and <b>Abu Abdullah</b> (أبو عبد الله). A new neighbour has just moved in next door. We will read it one part at a time."],
+["Part 1 · The new neighbour","Abu Salem saw the new neighbour and wants to visit him tonight."],
+["Part 2 · His friend agrees","Abu Abdullah agrees, and tells us what the Prophet ﷺ said."],
+["Part 3 · The hadith","The Prophet’s ﷺ words: 3 good manners."],
+["Part 4 · Our traditions","Abu Salem says this is how people in Kuwait have always been."],
+["Part 5 · The plan","Abu Salem will take food to the neighbour and bring his children."],
+["Story done!","Great reading! Now practise the words in Duolingo."]];
+let gs=0,guided=true,SQS=null;
+let SP=new Set();try{SP=new Set(JSON.parse(localStorage.getItem("jarStory")||"[]"))}catch(e){}
+const sqRender=()=>{
+  const box=document.getElementById("sq");if(!box)return;
+  if(!SQS||SQS.gs!==gs){const ws=shuf([...new Set([...PS[gs-1].querySelectorAll("b")].map(b=>+b.dataset.i))]).slice(0,2);
+    SQS={gs,k:0,qs:ws.map(i=>({i,opts:shuf([W[i].e,...shuf(W.filter((_,j)=>j!==i)).slice(0,2).map(o=>o.e)])}))}}
+  const q=SQS.qs[SQS.k];
+  box.innerHTML=`<p style="margin:0 0 6px"><b>Quick check ${SQS.k+1}/${SQS.qs.length}:</b> what does <span class="ar" style="font-size:24px;font-weight:800">${esc(W[q.i].a)}</span> mean?</p><div class="sqo">${q.opts.map(o=>`<button class="tile" data-sq="${esc(o)}">${esc(o)}</button>`).join("")}</div>`;
+};
+const todo=()=>gs>=1&&gs<=5?[...PS[gs-1].querySelectorAll("b")].filter(b=>!b.classList.contains("seen")):[];
+const left=()=>todo().length;
+const renderGuide=()=>{
+  STY.classList.toggle("guided",guided);
+  PS.forEach((p,k)=>{p.classList.toggle("focus",guided&&k===gs-1);const t=p.nextElementSibling;if(t&&t.classList.contains("tr"))t.hidden=!(guided&&k===gs-1)});
+  if(!guided){GD.innerHTML=`<div class="row" style="margin:0"><span><b>Free reading</b> — tap any word.</span><button class="btn" id="gOn">Guided reading</button></div>`;return}
+  STY.querySelectorAll("b.todo").forEach(b=>b.classList.remove("todo"));todo().forEach(b=>b.classList.add("todo"));
+  const [t,d]=GT[gs],n=left(),needQ=gs>=1&&gs<=5&&!n&&!SP.has(gs);
+  let body=`<div class="stp">${GT.map((_,k)=>`<i class="${SP.has(k)?"ok":k<=gs?"on":""}"></i>`).join("")}</div><h3>${t}</h3><p style="color:var(--soft);font-size:15px">${d}</p>`;
+  if(gs>=1&&gs<=5)body+=`<p style="font-weight:700">Listen → read the English → tap the yellow words: ${n?`<b style="color:var(--acc)">${n} left</b> <span class="ar" style="color:var(--acc)">(${todo().map(b=>b.textContent).join("، ")})</span>`:'<b style="color:var(--ok)">done ✓</b>'}</p>`;
+  if(needQ)body+=`<div class="sq" id="sq"></div>`;
+  if(gs>=1&&gs<=5&&SP.has(gs))body+=`<p style="color:var(--ok);font-weight:800;margin:4px 0">Part ${gs} passed ✓</p>`;
+  body+=`<div class="row">${gs>0?'<button class="btn alt" id="gBack">Back</button>':"<span></span>"}${gs>=1&&gs<=5?'<button class="btn" id="gListen">Listen</button>':""}${gs<6?`<button class="btn good" id="gNext" ${n||needQ?'disabled style="opacity:.5"':''}>${gs===0?"Start":"Next"}</button>`:'<button class="btn good" id="gDuo">Go to Duolingo</button>'}</div>`;
+  body+=`<div class="row" style="margin-top:4px">${n||needQ?'<button class="skip" id="gSkip">skip this step</button>':"<span></span>"}<button class="skip" id="gOff">free reading</button></div>`;
+  GD.innerHTML=body;
+  if(needQ)sqRender();
+};
+const goStep=k=>{gs=Math.max(0,Math.min(6,k));renderGuide();const f=PS[gs-1];if(f)f.scrollIntoView({behavior:"smooth",block:"center"});else GD.scrollIntoView({behavior:"smooth",block:"start"})};
+GD.addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.sq!==undefined){const q=SQS.qs[SQS.k];
+    if(b.dataset.sq===W[q.i].e){beep(true);b.classList.add("right");SQS.k++;
+      setTimeout(()=>{if(SQS.k>=SQS.qs.length){SP.add(gs);try{localStorage.setItem("jarStory",JSON.stringify([...SP]))}catch(e){};SQS=null;renderGuide()}else sqRender()},500)}
+    else{beep(false);b.classList.add("wrong");setTimeout(()=>b.classList.remove("wrong"),600)}
+    return}
+  if(b.id==="gNext"||b.id==="gSkip")goStep(gs+1);
+  if(b.id==="gBack")goStep(gs-1);
+  if(b.id==="gListen")say([...PS[gs-1].childNodes].map(x=>x.textContent).join(" "));
+  if(b.id==="gOff"){guided=false;renderGuide()}
+  if(b.id==="gOn"){guided=true;goStep(0)}
+  if(b.id==="gDuo")document.getElementById("t-learn").click();
+});
+STY.querySelectorAll("b").forEach(b=>b.addEventListener("click",()=>{b.classList.add("seen");if(guided)renderGuide()}));
+renderGuide();
+
+/* ---------- Grammar coach: one step at a time, listen, check, tick ---------- */
+const GRs=document.getElementById("v-gr");
+const GSt=[...GRs.querySelectorAll(":scope > .paper")];
+const GCHK=[
+ [["جار","Noun, verb or particle?",["اسم","فعل","حرف"],"اسم"],["في","Noun, verb or particle?",["حرف","اسم","فعل"],"حرف"]],
+ [["","Which word is a noun? (it can take الـ)",["الطبق","يزور","في"],"الطبق"],["طبقًا","It ends with tanween ـًا, so it is a…",["اسم","فعل","حرف"],"اسم"]],
+ [["يزور","It starts with ي — so it is a…",["فعل مضارع","اسم","حرف"],"فعل مضارع"],["صدقتَ","It ends with ـتَ — what time?",["ماضٍ (past)","مضارع (present)","أمر (command)"],"ماضٍ (past)"]],
+ [["سأُعِدُّ","What does سـ mean here?",["will","and","so"],"will"],["أزور","Who is doing it? (look at أ)",["I","we","he"],"I"]],
+ [["جاره","What does it mean?",["his neighbour","my neighbour","our neighbour"],"his neighbour"],["أهلنا","What does ـنا mean?",["our","his","my"],"our"]],
+ [["اصمُتْ","Which verb time?",["أمر (command)","ماضٍ (past)","مضارع (present)"],"أمر (command)"],["يؤمنُ","Which verb time?",["مضارع (present)","ماضٍ (past)","أمر (command)"],"مضارع (present)"]],
+ [["قال مبتسمًا","مبتسمًا tells us…",["how he was","when it happened","where it happened"],"how he was"],["","Which word is a حال?",["مؤيدًا","أبو","قال"],"مؤيدًا"]],
+ [["أكرمَ","Its مصدر is…",["إكرام","كريم","يُكرم"],"إكرام"],["زارَ","Its مصدر is…",["زيارة","زائر","يزور"],"زيارة"]]
+];
+let gDone=[];try{gDone=JSON.parse(localStorage.getItem("jarGram")||"[]")}catch(e){}
+let gi=0,gAll=false,gq=null;
+const coach=document.createElement("div");coach.className="coach en";GRs.insertBefore(coach,GSt[0]);
+const gSave=()=>{try{localStorage.setItem("jarGram",JSON.stringify(gDone))}catch(e){}};
+const gMark=k=>{if(!gDone.includes(k)){gDone.push(k);gSave()}};
+const gText=el=>[...el.querySelectorAll("h3,p,.kind,.sign,tr")].filter(x=>!x.closest(".gctl")&&!x.querySelector("th")&&!(x.matches("p")&&x.closest(".kind,.sign"))).map(x=>x.matches("tr")?[...x.cells].map(c=>c.innerText).join(" — "):x.innerText).join(". ");
+const gRender=()=>{
+  const n=GSt.length;
+  GSt.forEach((p,k)=>p.hidden=!gAll&&k!==gi);
+  coach.innerHTML=`<div class="gdots">${GSt.map((_,k)=>`<button class="gd ${gDone.includes(k)?"ok":""} ${k===gi&&!gAll?"cur":""}" data-g="${k}" aria-label="Step ${k+1}">${gDone.includes(k)?"✓":k+1}</button>`).join("")}</div>
+  <div class="row"><span><b>${gAll?"All rules":`Step ${gi+1} of ${n}`}</b> · ${gDone.length}/${n} done ✓</span><button class="btn alt" id="gAll">${gAll?"Step by step":"Show all rules"}</button></div>`;
+  GRs.querySelectorAll(".gctl").forEach(x=>x.remove());
+  if(gAll)return;
+  const cur=GSt[gi],chk=GCHK[gi],ctl=document.createElement("div");ctl.className="gctl";
+  ctl.innerHTML=`<div class="row"><button class="btn" id="gLis">🔊 Listen to this step</button>${chk?`<button class="btn good" id="gChk">${gDone.includes(gi)?"Check again":"Check yourself"}</button>`:""}</div><div id="gQ"></div>
+  <div class="row"><button class="btn alt" id="gPrev" ${gi?"":"disabled"}>Back</button><button class="btn" id="gNx">${gi<n-1?"Next step →":"Done"}</button></div>`;
+  cur.appendChild(ctl);
+  if(!chk)gMark(gi);
+};
+const gAsk=()=>{
+  const box=document.getElementById("gQ");if(!box||!gq)return;
+  const [w,p,o,a]=GCHK[gi][gq.k];
+  box.innerHTML=`<div class="gq"><b>Check ${gq.k+1}/${GCHK[gi].length}:</b> ${esc(p)} ${w?`<span class="ar" style="font-size:24px;font-weight:800">${esc(w)}</span>`:""}<div class="opts2">${shuf(o).map(x=>`<button class="tile" data-ga="${esc(x)}">${esc(x)}</button>`).join("")}</div></div>`;
+};
+GRs.addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b||b.closest("#sort"))return;
+  if(b.dataset.g!==undefined){gi=+b.dataset.g;gAll=false;gq=null;gRender();coach.scrollIntoView({behavior:"smooth",block:"start"});return}
+  if(b.id==="gAll"){gAll=!gAll;gRender();return}
+  if(b.id==="gLis"){window.sayMixed?window.sayMixed(gText(GSt[gi])):say(GSt[gi].innerText);return}
+  if(b.id==="gChk"){gq={k:0};gAsk();return}
+  if(b.id==="gPrev"){gi--;gq=null;gRender();coach.scrollIntoView({behavior:"smooth",block:"start"});return}
+  if(b.id==="gNx"){if(window.stopSay)stopSay();if(gi<GSt.length-1){gi++;gq=null;gRender();coach.scrollIntoView({behavior:"smooth",block:"start"})}return}
+  if(b.dataset.ga!==undefined&&gq){
+    const a=GCHK[gi][gq.k][3];
+    if(b.dataset.ga===a){beep(true);b.classList.add("right");gq.k++;
+      setTimeout(()=>{if(gq.k>=GCHK[gi].length){gMark(gi);gq=null;gRender();const c=document.getElementById("gQ");if(c)c.innerHTML='<div class="gq" style="color:var(--ok);font-weight:800">Step done ✓ — press Next step</div>'}else gAsk()},500)}
+    else{beep(false);b.classList.add("wrong");setTimeout(()=>b.classList.remove("wrong"),600)}
+  }
+});
+gRender();
+if(window.HELP&&typeof QA1!=="undefined")HELP.mount(document.getElementById("hx1"),QA1,"help:01");
+const sortEl=document.getElementById("sort");let si=0,ss=0,SQ=[];
+const sortNew=()=>{SQ=shuf(W.map((w,i)=>i)).slice(0,12);si=0;ss=0;sortShow()};
+const sortShow=()=>{
+  if(si>=SQ.length){sortEl.innerHTML=`<h3 class="en">Noun or verb? Game</h3><p class="en" style="text-align:center;font-size:22px">You got ${ss} / ${SQ.length}</p><div class="row" style="justify-content:center"><button class="btn en" id="sAgain">Play again</button></div>`;document.getElementById("sAgain").onclick=sortNew;return}
+  const w=W[SQ[si]];
+  sortEl.innerHTML=`<h3 class="en">Noun or verb? Game <small style="color:var(--soft)">${si+1}/${SQ.length}</small></h3><div class="w">${esc(w.a)}</div>
+  <div class="opts"><button data-t="n">اسم <span class="en">noun</span></button><button data-t="v">فعل <span class="en">verb</span></button><button data-t="h">حرف <span class="en">particle</span></button></div><p class="why en" id="why"></p>`;
+  sortEl.querySelectorAll(".opts button").forEach(b=>b.onclick=()=>{
+    const ok=b.dataset.t===w.t;if(ok)ss++;
+    sortEl.querySelectorAll(".opts button").forEach(x=>{x.disabled=true;if(x.dataset.t===w.t)x.classList.add("right")});
+    if(!ok)b.classList.add("wrong");
+    document.getElementById("why").textContent=(ok?"Correct! ":"Not quite. ")+"It is a "+TN[w.t].split(" · ")[1]+(w.k?" ("+w.k+")":"")+(w.f?" — past: "+w.f[0]:"");
+    setTimeout(()=>{si++;sortShow()},ok?1100:2200);
+  });
+};
+sortNew();
+document.getElementById("typeBtn").onclick=()=>document.querySelector(".story").classList.toggle("typed");
+renderDeck();prog();
+}
+</script>
+</body>
+</html>

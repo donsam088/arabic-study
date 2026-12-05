@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script src="sync.js"></script>
+<script src="pwa.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Arabic Study</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@600;800&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#0b5d63,#062f33);--paper:light-dark(#fbf3e2,#11393d);--ink:light-dark(#1d2a2b,#f3ecdc);--soft:light-dark(#5d6b6b,#a9bcbc);--acc:#e8553f;--ok:#1f9d6b;--line:light-dark(#e6d6b3,#24555a)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Nunito,"Baloo Bhaijaan 2",system-ui,sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:28px max(4vw,16px)}
+h1{color:#fff;font-size:44px;margin:0;line-height:1.1}
+.hello{display:flex;align-items:center;gap:12px;color:#fff;margin:14px 0 22px}
+.bird{width:84px;height:84px;flex:none}
+.bub{background:var(--paper);color:var(--ink);border-radius:16px;padding:10px 14px;font-weight:700}
+.card{display:flex;gap:16px;align-items:center;background:var(--paper);color:var(--ink);text-decoration:none;border-radius:22px;padding:18px 20px;box-shadow:0 8px 0 rgba(0,0,0,.18);margin-bottom:16px}
+.card:hover{transform:translateY(-2px)}
+.num{flex:none;width:58px;height:58px;border-radius:50%;background:var(--acc);color:#fff;font-weight:800;font-size:26px;display:grid;place-items:center}
+.card h2{margin:0;font-size:22px}.card .ar{font-family:"Baloo Bhaijaan 2",sans-serif;font-size:26px;font-weight:800;direction:rtl}
+.card p{margin:2px 0 6px;color:var(--soft);font-size:15px}
+.bar{height:10px;border-radius:8px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--ok)}
+.soon{border:3px dashed rgba(255,255,255,.35);border-radius:22px;padding:18px;color:#fff;text-align:center;opacity:.8}
+.note{color:#fff;opacity:.75;font-size:14px;margin-top:22px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Arabic Study</h1>
+  <div class="hello">
+    <svg class="bird" viewBox="0 0 120 120" aria-hidden="true"><ellipse cx="60" cy="114" rx="30" ry="5" fill="rgba(0,0,0,.18)"/><path d="M78 92 L104 112 L92 90Z" fill="#2f7fd6"/><ellipse cx="60" cy="78" rx="30" ry="32" fill="#43b05c"/><ellipse cx="72" cy="82" rx="16" ry="22" fill="#2f8f47"/><circle cx="56" cy="42" r="24" fill="#ff7a3d"/><circle cx="48" cy="38" r="8" fill="#fff"/><circle cx="46" cy="38" r="4.5" fill="#1d2a2b"/><circle cx="45" cy="36.5" r="1.5" fill="#fff"/><path d="M34 44 Q24 50 34 56 Q40 52 38 46Z" fill="#e83f2f"/></svg>
+    <div class="bub">Pick a lesson. Your progress is saved on this device.</div>
+  </div>
+
+  <div class="bub" style="margin:-8px 0 16px;display:inline-block">Exam order: 1 → 2 → 3 → 4 → 5</div>
+  <div id="list"></div>
+  <div class="soon">More lessons will appear here.</div>
+  <p class="note" id="note"></p>
+</div>
+<script>
+{
+  const esc=x=>String(x).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const get=k=>{try{return JSON.parse(localStorage.getItem(k)||"null")}catch(e){return null}};
+  const k1=get("jarKnown")||[],d1=(get("jarLearn")||{}).done||[];
+  const LS=[
+    {n:1,href:"lessons/01-wasiyyat-jar/index.html",ar:"وصية جار",en:"Advice About the Neighbour",sub:`${k1.length} of 31 words · ${d1.length} of 7 Duolingo lessons`,pct:k1.length/31},
+    ...[["02","02-ajnihat-altumouh","أجنحة الطموح","Wings of Ambition (poem)"],["03","03-balagha","البلاغة","Rhetoric: real vs imaginary, similes"],["04","04-nahw","قواعد النحو","Grammar: noun & verb sentences"],["05","05-tabeer","التعبير","Writing: 5 linked sentences"]].map(([id,dir,ar,en])=>{const r=get("rev:"+id)||{};return{n:+id,href:`lessons/${dir}/index.html`,ar,en,sub:r.xp?`${r.xp} XP · best ${r.best}%`:"Not started yet",pct:(r.best||0)/100}})
+  ];
+  document.getElementById("list").innerHTML=LS.map(l=>`<a class="card" href="${l.href}"><div class="num">${l.n}</div><div style="flex:1"><div class="ar">${esc(l.ar)}</div><h2>${esc(l.en)}</h2><p>${esc(l.sub)}</p><div class="bar"><i style="width:${Math.round(l.pct*100)}%"></i></div></div></a>`).join("");
+  document.getElementById("note").textContent=location.protocol==="file:"?"Tip: open the app with “Arabic Study.exe” so progress is saved to the folder.":location.hostname==="127.0.0.1"?"Progress is saved in progress.json in this folder.":"Progress is saved on this device.";
+}
+</script>
+</body>
+</html>
