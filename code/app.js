@@ -56,7 +56,7 @@ function home(){
 
   app.innerHTML=`<header><h1>🦜 Rio Code <small class="s" style="font-size:14px">Garage AI Tycoon</small></h1></header>
   ${rigCard()}${FUN.mailbox()}
-  <div class="card"><h3>🧑‍✈️ You are a co-pilot!</h3><div class="task">You're testing a brand-new app. Found a bug? Got an idea? Tap <b>💬 Co-pilot</b> (bottom right) and send it to Dad. Good ideas get built, with your name in <b>What's new</b>! (+15 XP each)</div>
+  <div class="card"><h3>🧑‍✈️ You are a co-pilot!</h3><div class="task">You're testing a brand-new app. Found a bug? Got an idea? Tap <b>💬 Co-pilot</b> (bottom right) and send it to Dad. It flies straight to Rio, and Rio answers in the mailbox. Good ideas get built, with your name in <b>What's new</b>! (+15 XP each)</div>
    <div style="margin-top:10px"><b>🗳️ Vote: what should this app be called?</b></div><div class="votes">${FUN.NAMES.map(n=>`<button data-v="${esc(n)}" class="${P.vote===n?"on":""}">${esc(n)}</button>`).join("")}</div>
    <small class="s" style="color:var(--soft)">Got a better name? Send it with 💬 Co-pilot!</small>
    <details style="margin-top:10px"><summary style="cursor:pointer;color:var(--acc)">🆕 What's new</summary><ul class="news">${FUN.NEWS.map(x=>`<li><small class="s">${x.d}</small> ${esc(x.t)}${x.by?` <span class="badge">💡 idea by ${esc(x.by)}</span>`:""}</li>`).join("")}</ul></details></div>
@@ -68,7 +68,7 @@ function home(){
   <button class="day" id="play"><span class="e">🧪</span><span class="t"><b>Free code</b><small class="s">Your own Python playground, like Online Python</small></span></button>
   ${COMING.map(c=>`<div class="soon"><b>${c.n===2?"Coming next":"Week "+c.n}: ${esc(c.title)}</b> <span class="pill">coming soon</span><br><small class="s">${esc(c.bits)}</small></div>`).join("")}
   <p class="s" style="color:var(--soft);font-size:14px;margin-top:16px">Plan: about 90 minutes a day: 20 min Learn + Quiz, 40 min Code, 30 min Build. Progress is saved on this iPad.</p>`;
-  $("#nm").onchange=e=>{P.name=e.target.value.trim();save();home()};$("#mute").onclick=()=>{P.mute=!P.mute;save();home()};setTimeout(FUN.markRead,4000);document.querySelectorAll(".votes button").forEach(x=>x.onclick=()=>{P.vote=x.dataset.v;save();FUN.sound("pass");home()});
+  $("#nm").onchange=e=>{P.name=e.target.value.trim();save();home()};$("#mute").onclick=()=>{P.mute=!P.mute;save();home()};setTimeout(FUN.markRead,4000);if(!home._f){home._f=1;FUN.fetchMail().then(ch=>{home._f=0;if(ch&&!document.querySelector(".tabs"))home()})}document.querySelectorAll(".votes button").forEach(x=>x.onclick=()=>{P.vote=x.dataset.v;save();FUN.sound("pass");home()});
   $("#cap").onclick=()=>{P.captain=!P.captain;save();home()};
   document.querySelectorAll(".day[data-id]").forEach(b=>b.onclick=()=>day(b.dataset.id,"learn"));
   $("#play").onclick=playground;

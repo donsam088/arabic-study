@@ -142,13 +142,16 @@ FUN.feedback=(preType)=>{const m=document.createElement("div");m.className="moda
    <div class="fbt">${types.map(([e,n,d],i)=>`<button class="ft ${(preType||"Idea")===n?"on":""}" data-n="${n}"><span style="font-size:22px">${e}</span><b>${n}</b><small>${d}</small></button>`).join("")}</div>
    <textarea id="fbx" class="ed" style="min-height:110px;font-family:inherit" placeholder="Tell us exactly what to change, e.g. 'Make the GPU fans spin faster when it's hot'"></textarea>
    <small class="s" style="color:var(--soft)">📍 ${esc(where)} · from ${esc(P.name||"a co-pilot")}</small>
-   <div class="row"><button class="alt" id="fbc">Cancel</button><button class="go" id="fbs">📤 Send to Dad</button></div><div id="fbm"></div></div>`;
+   <div class="row"><button class="alt" id="fbc">Cancel</button><button class="go" id="fbs">📤 Send to ${RIO_API?"Rio":"Dad"}</button></div><div id="fbm"></div></div>`;
   document.body.appendChild(m);let type=preType||"Idea";
   m.querySelectorAll(".ft").forEach(b=>b.onclick=()=>{m.querySelectorAll(".ft").forEach(x=>x.classList.remove("on"));b.classList.add("on");type=b.dataset.n});
   m.querySelector("#fbc").onclick=()=>m.remove();
   m.querySelector("#fbs").onclick=async()=>{const t=m.querySelector("#fbx").value.trim(),msg=m.querySelector("#fbm");if(!t){msg.innerHTML='<div class="fb no">Write your idea first ✍️</div>';return}
     const rep=`🛠️ Rio Code co-pilot report\nType: ${type}\nFrom: ${P.name||"?"}\nWhere: ${where}\n${P.vote?"Name vote: "+P.vote+"\n":""}\n${t}`;
     P.ideas=P.ideas||[];P.ideas.push({type,t,where,at:Date.now()});save();
+    if(RIO_API){try{await fetch(RIO_API,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},body:JSON.stringify({from:P.name||"?",type,where,text:t,vote:P.vote||""})});
+        const n=P.ideas.length;if(n<=10)addXP(15);FUN.sound("pass");FUN.confetti(60);m.innerHTML=`<div class="mbox pop">${FUN.say("celebrate","Got it! 📡 Your report flew straight to me. Watch my mailbox for the answer!")}<button class="go" style="margin-top:10px">Cool!</button></div>`;m.querySelector("button").onclick=()=>m.remove();return}
+      catch(e){msg.innerHTML='<div class="fb no">No internet? Try again in a moment.</div>';return}}
     let sent=false;try{if(navigator.share){await navigator.share({title:"Rio Code co-pilot report",text:rep});sent=true}}catch(e){if(e&&e.name==="AbortError"){msg.innerHTML='<div class="fb no">Not sent. Tap Send again when ready.</div>';return}}
     if(!sent){try{await navigator.clipboard.writeText(rep);msg.innerHTML='<div class="fb ok">Copied ✓ Paste it in WhatsApp to Dad.</div>'}catch(e){msg.innerHTML=`<pre class="out">${esc(rep)}</pre>`}}
     const n=P.ideas.length;if(n<=10)addXP(15);FUN.sound("pass");if(sent){m.remove();FUN.confetti(50)}};
@@ -172,7 +175,9 @@ FUN.MAIL=[
  {id:"m1",to:"all",d:"22 Dec",t:"Welcome, co-pilots! 🧑‍✈️ You two are the first testers of this app. Try every button, break things, and tell me with 💬 Co-pilot. I read every report and I'll answer right here in my mailbox. Let's build the best coding game ever! — Rio 🦜"},
  {id:"m2",to:"all",d:"22 Dec",t:"Co-op tip 🎥: on FaceTime, take turns. One is the Pilot (types the code), the other is the Navigator (spots bugs and gives ideas). Swap every 10 minutes. That's how real coders work together!"}
 ];
-FUN.myMail=()=>FUN.MAIL.filter(m=>m.to==="all"||(P.name&&m.to.toLowerCase()===P.name.toLowerCase()));
+FUN.allMail=()=>{const seen=new Set();return FUN.MAIL.concat(P.remoteMail||[]).filter(m=>!seen.has(m.id)&&seen.add(m.id))};
+FUN.fetchMail=async()=>{if(!RIO_API)return false;try{const r=await fetch(RIO_API+"?t="+Date.now());const j=await r.json();if(Array.isArray(j)){const old=JSON.stringify(P.remoteMail||[]);P.remoteMail=j;save();return old!==JSON.stringify(j)}}catch(e){}return false};
+FUN.myMail=()=>FUN.allMail().filter(m=>m.to==="all"||(P.name&&m.to.toLowerCase()===P.name.toLowerCase()));
 FUN.unread=()=>FUN.myMail().filter(m=>!(P.read||[]).includes(m.id)).length;
 FUN.mailbox=()=>{const ms=FUN.myMail().slice().reverse(),u=FUN.unread();
   return`<div class="card mail"><h3>📬 Rio's mailbox ${u?`<span class="newb">${u} new</span>`:""}</h3>
