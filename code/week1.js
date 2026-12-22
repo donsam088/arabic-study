@@ -1,6 +1,6 @@
 /* Rio Code — Week 1. Theme: Garage AI Tycoon (inspired by the Roblox game the boys play).
    Day = {id,title,emoji,goal,learn:[{t,body,code,out}],quiz:[...],code:[{id,t,task,start,tests:[{inputs,expect:[regex]}],must:[regex],hint,solution,captain}],build:{task,tests,hint}} */
-const WEEKS=[{n:1,title:"Wake up your AI",days:[
+const OLD=[{n:1,title:"Wake up your AI",days:[
 {id:"w1d1",title:"print & text",emoji:"🖨️",goal:"Make Python talk: print text, numbers and a title screen.",
  learn:[
   {t:"Code = instructions",body:"Code is a list of instructions. Python reads them <b>top to bottom</b>, one line at a time. <code>print()</code> shows something on the screen.",code:'print("WAKE IT UP")',out:"WAKE IT UP"},
@@ -125,4 +125,4 @@ const WEEKS=[{n:1,title:"Wake up your AI",days:[
  build:{task:"Upgrade your tycoon's shop into a <b>menu</b> (like RigShop v1) instead of yes/no. Keep the title, the AI name and the status panel.<br>🎉 Friday show-and-tell: run your game for the family!",tests:[{inputs:["Nadeem","Chatterbox","2"],expect:["30"]}],must:["elif"],hint:"Replace the yes/no question with the 1/2/3 menu from RigShop v1."}
 }
 ]}];
-const COMING=[{n:2,title:"Loops, lists & the daily crate",bits:"while loops (earn every minute) · lists & dictionaries (your parts inventory) · random (daily crate 🎁) · Garage AI Tycoon v2"},{n:3,title:"Functions & real AI",bits:"functions (buy, upgrade, recycle) · save your game · build a tiny chatbot · ask AI to code and hunt its bugs · Demo day"}];
+const OLD_COMING=[{n:2,title:"Loops, lists & the daily crate",bits:"while loops (earn every minute) · lists & dictionaries (your parts inventory) · random (daily crate 🎁) · Garage AI Tycoon v2"},{n:3,title:"Functions & real AI",bits:"functions (buy, upgrade, recycle) · save your game · build a tiny chatbot · ask AI to code and hunt its bugs · Demo day"}];

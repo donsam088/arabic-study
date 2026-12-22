@@ -53,17 +53,16 @@ function errHTML(e){return`<div class="err">🐞 <b>${e.type}</b>${e.line?` on l
 
 /* ---------------- Home ---------------- */
 function home(){
-  const w=WEEKS[0];
+
   app.innerHTML=`<header><h1>🦜 Rio Code <small class="s" style="font-size:14px">Garage AI Tycoon</small></h1></header>
   ${rigCard()}
   <div class="card"><div class="who"><span>👤 Coder:</span><input id="nm" placeholder="Your name" value="${esc(P.name||"")}" autocapitalize="words">
    <button class="toggle ${P.captain?"on":""}" id="cap">⭐ Captain mode ${P.captain?"ON":"off"}</button></div>
    <small class="s">Captain mode shows the harder ⭐ challenges first. Great for whoever is teaching!</small></div>
-  <h2 style="margin:18px 0 4px">Week ${w.n}: ${esc(w.title)}</h2>
-  ${w.days.map((d,i)=>{const s=D(d.id),st=dayStatus(d);return`<button class="day" data-id="${d.id}"><span class="e">${d.emoji}</span><span class="t"><b>Day ${i+1} · ${esc(d.title)}</b><small class="s">${esc(d.goal)}</small>
-   <span class="chips">${st.parts.map(p=>`<span class="chip ${p.ok?"ok":""}">${p.ok?"✓ ":""}${p.label}</span>`).join("")}</span><span class="bar"><i style="width:${Math.round(st.pct*100)}%"></i></span></span></button>`}).join("")}
+  ${WEEKS.map(w=>`<h2 style="margin:18px 0 4px">Week ${w.n}: ${esc(w.title)}</h2>`+w.days.map(d=>{const i=ALL.indexOf(d),st=dayStatus(d);return`<button class="day" data-id="${d.id}"><span class="e">${d.emoji}</span><span class="t"><b>Day ${i+1} · ${esc(d.title)}</b><small class="s">${esc(d.goal)}</small>
+   <span class="chips"><span class="chip" style="background:#2b2410;color:var(--gold)">📘 Online Python ch.${d.ch}</span>${st.parts.map(p=>`<span class="chip ${p.ok?"ok":""}">${p.ok?"✓ ":""}${p.label}</span>`).join("")}</span><span class="bar"><i style="width:${Math.round(st.pct*100)}%"></i></span></span></button>`}).join("")).join("")}
   <button class="day" id="play"><span class="e">🧪</span><span class="t"><b>Free code</b><small class="s">Your own Python playground, like Online Python</small></span></button>
-  ${COMING.map(c=>`<div class="soon"><b>Week ${c.n}: ${esc(c.title)}</b> <span class="pill">coming soon</span><br><small class="s">${esc(c.bits)}</small></div>`).join("")}
+  ${COMING.map(c=>`<div class="soon"><b>${c.n===2?"Coming next":"Week "+c.n}: ${esc(c.title)}</b> <span class="pill">coming soon</span><br><small class="s">${esc(c.bits)}</small></div>`).join("")}
   <p class="s" style="color:var(--soft);font-size:14px;margin-top:16px">Plan: about 90 minutes a day: 20 min Learn + Quiz, 40 min Code, 30 min Build. Progress is saved on this iPad.</p>`;
   $("#nm").onchange=e=>{P.name=e.target.value.trim();save();home()};$("#mute").onclick=()=>{P.mute=!P.mute;save();home()};
   $("#cap").onclick=()=>{P.captain=!P.captain;save();home()};
