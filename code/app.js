@@ -6,7 +6,7 @@ const P=(()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){retu
 P.days=P.days||{};P.files=P.files||{};P.xp=P.xp||0;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}};
 const D=id=>P.days[id]=P.days[id]||{learn:false,quiz:0,code:{},build:false};
-const addXP=n=>{P.xp+=n;save()};
+const addXP=n=>{const o=P.xp;P.xp+=n;save();FUN.markActive();FUN.gain(o,P.xp)};
 const ALL=WEEKS.flatMap(w=>w.days);
 
 /* ---------------- Python engine ---------------- */
@@ -23,9 +23,21 @@ async function runPy(code,inputs){
   py.setStdin({stdin:()=>{asked++;if(asked>200)return null;let v;
     if(q){v=q.length?q.shift():""}else{const last=out.split("\n").pop();v=window.prompt(last||"Type your answer:","");if(v===null)v=""}
     out+=v+"\n";return v}});
-  const ns=py.globals.get("dict")();let err=null;
+  const ns=py.globals.get("dict")();let err=null,vars={};
   try{await py.runPythonAsync(code,{globals:ns})}catch(e){err=friendly(String(e.message||e))}
-  ns.destroy();return{out:out.replace(/\n$/,""),err}}
+  try{if(!PY._vars)PY._vars=py.runPython(VARS_PY);vars=JSON.parse(PY._vars(ns))}catch(e){}
+  ns.destroy();return{out:out.replace(/\n$/,""),err,vars}}
+const VARS_PY=`
+import json
+def _vars(ns):
+    out={}
+    for k,v in ns.items():
+        if k.startswith('_'): continue
+        if isinstance(v,(bool,int,float,str)): out[k]=v
+        elif isinstance(v,(list,tuple)) and all(isinstance(x,(bool,int,float,str)) for x in v): out[k]=list(v)
+        elif isinstance(v,dict) and all(isinstance(x,(bool,int,float,str)) for x in v.values()): out[k]={str(a):b for a,b in v.items()}
+    return json.dumps(out)
+_vars`;
 function friendly(m){
   const lines=m.trim().split("\n");const last=lines[lines.length-1]||m;
   let ln=null;const mm=[...m.matchAll(/File "<exec>", line (\d+)/g)];if(mm.length)ln=+mm[mm.length-1][1];
@@ -42,8 +54,8 @@ function errHTML(e){return`<div class="err">🐞 <b>${e.type}</b>${e.line?` on l
 /* ---------------- Home ---------------- */
 function home(){
   const w=WEEKS[0];
-  app.innerHTML=`<header><h1>🦜 Rio Code</h1><span class="pill">⚡ ${P.xp} XP</span></header>
-  <div class="hero"><h2>Garage AI Tycoon 🖥️</h2><p>Learn Python by building your own AI tycoon game. Every day you add a new part.</p></div>
+  app.innerHTML=`<header><h1>🦜 Rio Code <small class="s" style="font-size:14px">Garage AI Tycoon</small></h1></header>
+  ${rigCard()}
   <div class="card"><div class="who"><span>👤 Coder:</span><input id="nm" placeholder="Your name" value="${esc(P.name||"")}" autocapitalize="words">
    <button class="toggle ${P.captain?"on":""}" id="cap">⭐ Captain mode ${P.captain?"ON":"off"}</button></div>
    <small class="s">Captain mode shows the harder ⭐ challenges first. Great for whoever is teaching!</small></div>
@@ -53,12 +65,18 @@ function home(){
   <button class="day" id="play"><span class="e">🧪</span><span class="t"><b>Free code</b><small class="s">Your own Python playground, like Online Python</small></span></button>
   ${COMING.map(c=>`<div class="soon"><b>Week ${c.n}: ${esc(c.title)}</b> <span class="pill">coming soon</span><br><small class="s">${esc(c.bits)}</small></div>`).join("")}
   <p class="s" style="color:var(--soft);font-size:14px;margin-top:16px">Plan: about 90 minutes a day: 20 min Learn + Quiz, 40 min Code, 30 min Build. Progress is saved on this iPad.</p>`;
-  $("#nm").onchange=e=>{P.name=e.target.value.trim();save()};
+  $("#nm").onchange=e=>{P.name=e.target.value.trim();save();home()};$("#mute").onclick=()=>{P.mute=!P.mute;save();home()};
   $("#cap").onclick=()=>{P.captain=!P.captain;save();home()};
   document.querySelectorAll(".day[data-id]").forEach(b=>b.onclick=()=>day(b.dataset.id,"learn"));
   $("#play").onclick=playground;
   loadPy().catch(()=>{}); /* warm up Python in the background */
 }
+function rigCard(){const lv=FUN.level(P.xp),nx=FUN.LV[lv+1],cur=FUN.LV[lv],rig=FUN.rig(P.xp),st=FUN.streak();
+  const pct=nx?Math.round((P.xp-cur.xp)/(nx.xp-cur.xp)*100):100;
+  const msg=!P.name?"Hi! I'm Rio 🦜 Type your name below, then start Day 1!":nx?`Hey ${esc(P.name)}! Earn <b>${nx.xp-P.xp} XP</b> to unlock the <b>${nx.icon} ${nx.name}</b>!`:`${esc(P.name)}, your rig is MAXED OUT! 🏆`;
+  return`<div class="rigcard">${FUN.say("happy",msg)}${FUN.garage(Object.assign({on:P.xp>0,tf:[0,6,12,40][rig.gpu],ai:P.name?P.name+"'s AI":""},rig),{noStats:true})}
+   <div class="lvl"><span class="badge">LV ${lv}</span><span class="bar"><i style="width:${pct}%"></i></span><span class="pill">⚡ ${P.xp} XP</span>${st?`<span class="pill">🔥 ${st}-day streak</span>`:""}<button class="toggle" id="mute">${P.mute?"🔇":"🔊"}</button></div>
+   <div class="coll">${FUN.LV.slice(1).map((l,k)=>`<span class="${P.xp>=l.xp?"":"lock"}" title="${l.xp} XP">${l.icon} ${l.name}</span>`).join("")}</div></div>`}
 function dayStatus(d){const s=D(d.id);const core=d.code.filter(c=>!c.captain);const cd=core.filter(c=>s.code[c.id]).length;
   const parts=[{label:"Learn",ok:s.learn},{label:`Quiz ${s.quiz}/${d.quiz.length}`,ok:s.quiz>=Math.ceil(d.quiz.length*.75)},{label:`Code ${cd}/${core.length}`,ok:cd===core.length},{label:"Build",ok:s.build}];
   const cap=d.code.filter(c=>c.captain);if(cap.some(c=>s.code[c.id]))parts.push({label:"⭐ Captain",ok:true});
@@ -85,17 +103,18 @@ function learnTab(d,k=0){
   $("#nx").onclick=()=>{if(!last)return learnTab(d,k+1);const s=D(d.id);if(!s.learn){s.learn=true;addXP(10)}day(d.id,"quiz")};
 }
 function quizTab(d){
-  let i=0,first=0;const s=D(d.id);
+  let i=0,first=0,combo=0;const s=D(d.id);
   const show=()=>{
     if(i>=d.quiz.length){if(first>s.quiz)s.quiz=first;save();
-      $("#pane").innerHTML=`<div class="card" style="text-align:center"><h3>🎯 Quiz done!</h3><p style="font-size:22px">${first} / ${d.quiz.length} right first time</p><p class="s" style="color:var(--soft)">${first>=Math.ceil(d.quiz.length*.75)?"Great: now let's write real code!":"Have another go to get 75% or more, or move on to the code."}</p>
+      FUN.sound("level");if(first>=Math.ceil(d.quiz.length*.75))FUN.confetti();$("#pane").innerHTML=`<div class="card" style="text-align:center">${FUN.rio("celebrate",80)}<h3>🎯 Quiz done!</h3><p style="font-size:22px">${first} / ${d.quiz.length} right first time</p><p class="s" style="color:var(--soft)">${first>=Math.ceil(d.quiz.length*.75)?"Great: now let's write real code!":"Have another go to get 75% or more, or move on to the code."}</p>
       <div class="row" style="justify-content:center"><button class="alt" id="ag">↻ Again</button><button class="go" id="gc">💻 Go to Code ›</button></div></div>`;
       $("#ag").onclick=()=>quizTab(d);$("#gc").onclick=()=>day(d.id,"code");return}
     const q=d.quiz[i];let tries=0;
     $("#pane").innerHTML=`<div class="dots">${d.quiz.map((_,j)=>`<i class="${j<=i?"on":""}"></i>`).join("")}</div><div class="card"><h3>${q.q}</h3>${q.code?`<pre class="ex">${esc(q.code)}</pre>`:""}<div id="qa"></div><div id="fb"></div></div>
     <div class="row" style="justify-content:flex-end"><button class="go" id="nx" style="visibility:hidden">Next ›</button></div>`;
     const fb=$("#fb"),nx=$("#nx");nx.onclick=()=>{i++;show()};
-    const done=(ok)=>{if(ok&&tries===1){first++;addXP(5)}fb.innerHTML=`<div class="fb ${ok?"ok":"no"}">${ok?"✅ Correct!":"💡 Here's why:"} ${esc(q.why)}</div>`;nx.style.visibility="visible"};
+    const done=(ok)=>{if(ok&&tries===1){first++;combo++;addXP(5)}else combo=0;FUN.sound(ok?"pass":"bad");if(combo>=3&&ok)FUN.confetti(40);
+      fb.innerHTML=`<div class="fb ${ok?"ok":"no"}">${ok?"✅ Correct!"+(combo>=2?` <span class="combo">🔥 Combo x${combo}</span>`:""):"💡 Here's why:"} ${esc(q.why)}</div>`;nx.style.visibility="visible"};
     if(q.k==="mc"){$("#qa").innerHTML=q.o.map((o,j)=>`<button class="opt" data-j="${j}">${esc(o)}</button>`).join("");
       document.querySelectorAll("#qa .opt").forEach(b=>b.onclick=()=>{if(b.disabled)return;tries++;const j=+b.dataset.j;
         if(j===q.a){b.classList.add("ok");document.querySelectorAll("#qa .opt").forEach(x=>x.disabled=true);done(true)}
@@ -126,7 +145,9 @@ function runner(box,getCode,opts){
   const res=box.querySelector('[data-a="res"]'),ld=box.querySelector('[data-a="ld"]');
   const busy=t=>{ld.textContent=t||"";box.querySelectorAll("button").forEach(b=>b.disabled=!!t)};
   const pyMsg=()=>PY?"Running…":"Starting Python… (the first time takes about 20 seconds)";
-  box.querySelector('[data-a="run"]').onclick=async()=>{busy(pyMsg());try{const r=await runPy(getCode(),null);res.innerHTML=`<div class="outl">Output:</div><pre class="out">${esc(r.out)||"<i style='opacity:.5'>(nothing printed)</i>"}</pre>${r.err?errHTML(r.err):""}`}catch(e){res.innerHTML=`<div class="err">Python couldn't start. Check the internet and try again.</div>`}busy()};
+  box.querySelector('[data-a="run"]').onclick=async()=>{busy(pyMsg());try{const r=await runPy(getCode(),null);res.innerHTML=`<div class="outl">Output:</div><pre class="out">${esc(r.out)||"<i style='opacity:.5'>(nothing printed)</i>"}</pre>${r.err?errHTML(r.err):""}${FUN.varBoxes(r.vars,box._prev)}`;box._prev=r.vars;
+      if(r.err){FUN.sound("bad");box.closest(".card")&&box.closest(".card").classList.add("shake");setTimeout(()=>box.closest(".card")&&box.closest(".card").classList.remove("shake"),450)}else FUN.sound("click");
+      if(opts.onVars)opts.onVars(r.vars)}catch(e){res.innerHTML=`<div class="err">Python couldn't start. Check the internet and try again.</div>`}busy()};
   if(opts.tests)box.querySelector('[data-a="check"]').onclick=async()=>{busy(pyMsg());const code=getCode();let html="",pass=true;
     try{
       for(const m of opts.must||[]){if(!new RegExp(m).test(code.replace(/#.*$/gm,""))){pass=false;html+=`<div>❌ Your code should use <code>${esc(m.replace(/\\/g,"").replace(/\|.*$/,""))}</code></div>`}}
@@ -135,7 +156,9 @@ function runner(box,getCode,opts){
         html+=`<div>${ok?"✅":"❌"} Test ${ti+1}${t.inputs&&t.inputs.length?` <small class="s">(typing: ${t.inputs.map(esc).join(", ")})</small>`:""}</div>`;
         if(!ok){html+=`<pre class="out">${esc(outs)||"(nothing printed)"}</pre>${r.err?errHTML(r.err):`<small class="s">Should show: <code>${t.expect.map(x=>esc(x.replace(/\\(.)/g,"$1").replace(/[\^$]/g,""))).join("</code> and <code>")}</code></small>`}`;break}}
     }catch(e){html=`<div class="err">Python couldn't start. Check the internet and try again.</div>`;pass=false}
-    res.innerHTML=`<div class="tests">${html}</div>${pass?`<div class="fb ok">🎉 All tests passed! Nice coding.</div>`:""}`;busy();if(pass&&opts.onPass)opts.onPass()};
+    res.innerHTML=`<div class="tests">${html}</div>${pass?FUN.say("celebrate","🎉 All tests passed! "+FUN.pick(FUN.PRAISE)):FUN.say("thinking",FUN.pick(FUN.OOPS))}`;busy();
+    const cd=box.closest(".card");if(pass){FUN.sound("pass");FUN.confetti()}else{FUN.sound("bad");if(cd){cd.classList.add("shake");setTimeout(()=>cd.classList.remove("shake"),450)}}
+    if(pass&&opts.onPass)opts.onPass()};
 }
 function codeTab(d){
   const s=D(d.id);const list=d.code.slice().sort((a,b)=>P.captain?(b.captain?1:0)-(a.captain?1:0):0);
@@ -155,16 +178,16 @@ function buildTab(d){
   const s=D(d.id),b=d.build;if(P.files.tycoon==null)P.files.tycoon="# 🖥️ My Garage AI Tycoon\n# by "+(P.name||"me")+"\n\n";
   $("#pane").innerHTML=`<div class="card"><h3>🏗️ Today's build ${s.build?"✅":""}</h3><div class="task">${b.task}</div><p class="s" style="color:var(--soft);font-size:14px">This is <b>one game file</b> that grows every day. Keep yesterday's code and add today's part.</p>
    ${editorHTML("edT",P.files.tycoon)}<div id="rnT"></div><div class="row" style="justify-content:flex-start"><button class="alt" id="hT">💡 Hint</button></div><div id="hnT"></div></div>
-   <div class="card"><h3>🤖 Then: ask AI (with Dad or Mum)</h3><div class="task">When your build passes, ask Claude: <i>"Here is my Python tycoon game. Suggest ONE new feature I could add with what I know so far, but don't write the code for me."</i> Then try to build it yourself!</div></div>`;
+   <div class="card"><h3>🖥️ Your live garage</h3><div class="s" style="color:var(--soft);font-size:14px;margin-bottom:8px">Press ▶ Run: your code controls this! Try variables called <code>money</code>, <code>tf</code>, <code>earn</code>, <code>ai</code>, <code>player</code>, <code>temp</code>.</div><div id="gar">${FUN.garage(FUN.fromVars(P.lastVars||{}))}</div></div><div class="card"><h3>🤖 Then: ask AI (with Dad or Mum)</h3><div class="task">When your build passes, ask Claude: <i>"Here is my Python tycoon game. Suggest ONE new feature I could add with what I know so far, but don't write the code for me."</i> Then try to build it yourself!</div></div>`;
   wireEditor("edT",v=>{P.files.tycoon=v;save()});
-  runner($("#rnT"),()=>$("#edT").value,{tests:b.tests,must:b.must,onPass:()=>{if(!s.build){s.build=true;addXP(50)}}});
+  runner($("#rnT"),()=>$("#edT").value,{tests:b.tests,must:b.must,onPass:()=>{if(!s.build){s.build=true;addXP(50)}},onVars:v=>{const old=FUN.fromVars(P.lastVars||{}).money;P.lastVars=v;save();$("#gar").innerHTML=FUN.garage(FUN.fromVars(v));FUN.countUp($("#gar"),typeof old==="number"?old:null)}});
   $("#hT").onclick=()=>$("#hnT").innerHTML=`<div class="hint">💡 Something like this (make it your own!):<pre class="ex" style="margin:6px 0 0">${esc(b.hint)}</pre></div>`;
 }
 function playground(fromDay){
   if(P.files.play==null)P.files.play='print("Hello from Rio Code!")\n';
   app.innerHTML=`<header><button class="back" id="bk">‹ ${fromDay?"Back":"Home"}</button><h1>🧪 Free code</h1></header>
-  <div class="card"><div class="task">Write any Python you like and press ▶ Run. If your code uses <code>input()</code>, a box will pop up for your answer.</div>${editorHTML("edP",P.files.play)}<div id="rnP"></div></div>`;
+  <div class="card"><div class="task">Write any Python you like and press ▶ Run. If your code uses <code>input()</code>, a box will pop up for your answer.</div>${editorHTML("edP",P.files.play)}<div id="rnP"></div></div><div class="card"><h3>🖥️ Garage</h3><div id="garP">${FUN.garage(FUN.fromVars({}))}</div></div>`;
   $("#bk").onclick=()=>fromDay?day(fromDay,"learn"):home();
-  wireEditor("edP",v=>{P.files.play=v;save()});runner($("#rnP"),()=>$("#edP").value,{});
+  wireEditor("edP",v=>{P.files.play=v;save()});runner($("#rnP"),()=>$("#edP").value,{onVars:v=>{$("#garP").innerHTML=FUN.garage(FUN.fromVars(v))}});
 }
 home();
