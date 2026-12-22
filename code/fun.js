@@ -11,7 +11,7 @@ FUN.confetti=(n=70)=>{const box=document.createElement("div");box.className="con
   for(let i=0;i<n;i++){const s=document.createElement("i");s.style.left=Math.random()*100+"vw";s.style.background=cols[i%cols.length];s.style.animationDelay=Math.random()*.4+"s";s.style.animationDuration=1.4+Math.random()*1.2+"s";s.style.transform=`rotate(${Math.random()*360}deg)`;box.appendChild(s)}
   document.body.appendChild(box);setTimeout(()=>box.remove(),3200)};
 /* ---------- mascot ---------- */
-FUN.rio=(mood="happy",size=64)=>`<span class="rio" style="width:${size}px;height:${size}px"><img src="img/rio-${mood}.png" alt="" onerror="this.parentNode.innerHTML='<span style=&quot;font-size:${Math.round(size*.8)}px&quot;>🦜</span>'"></span>`;
+FUN.rio=(mood="happy",size=64)=>`<span class="rio" style="width:${size}px;height:${size}px"><img src="img/rio-${mood}.webp" alt="" onerror="this.parentNode.innerHTML='<span style=&quot;font-size:${Math.round(size*.8)}px&quot;>🦜</span>'"></span>`;
 FUN.say=(mood,html)=>`<div class="say">${FUN.rio(mood,56)}<div class="bubble">${html}</div></div>`;
 FUN.PRAISE=["Nice coding! 🔥","You're a natural! 🚀","Bug-free! 🐛❌","Your AI is proud of you 🤖","Level up energy! ⚡","Pro move! 😎"];
 FUN.OOPS=["Bugs happen to every coder. Read the clue! 🔎","Almost! Look at the line number 👀","Errors are clues, not failures 💪","Try again: you've got this! 🦜"];
@@ -176,7 +176,9 @@ FUN.MAIL=[
  {id:"m2",to:"all",d:"22 Dec",t:"Co-op tip 🎥: on FaceTime, take turns. One is the Pilot (types the code), the other is the Navigator (spots bugs and gives ideas). Swap every 10 minutes. That's how real coders work together!"}
 ];
 FUN.allMail=()=>{const seen=new Set();return FUN.MAIL.concat(P.remoteMail||[]).filter(m=>!seen.has(m.id)&&seen.add(m.id))};
-FUN.fetchMail=async()=>{if(!RIO_API)return false;try{const r=await fetch(RIO_API+"?t="+Date.now());const j=await r.json();if(Array.isArray(j)){const old=JSON.stringify(P.remoteMail||[]);P.remoteMail=j;save();return old!==JSON.stringify(j)}}catch(e){}return false};
+FUN.fetchMail=async()=>{if(!RIO_API)return false;try{const r=await fetch(RIO_API+"?t="+Date.now());const j=await r.json();const mail=Array.isArray(j)?j:(j&&j.mail)||[];const old=JSON.stringify([P.remoteMail||[],P.farm||[],!!P.farmOK]);
+      if(j&&!Array.isArray(j)&&Array.isArray(j.farm)){P.farmOK=true;P.farm=j.farm}
+      P.remoteMail=mail;save();return old!==JSON.stringify([P.remoteMail,P.farm||[],!!P.farmOK])}catch(e){}return false};
 FUN.myMail=()=>FUN.allMail().filter(m=>m.to==="all"||(P.name&&m.to.toLowerCase()===P.name.toLowerCase()));
 FUN.unread=()=>FUN.myMail().filter(m=>!(P.read||[]).includes(m.id)).length;
 FUN.mailbox=()=>{const ms=FUN.myMail().slice().reverse(),u=FUN.unread();

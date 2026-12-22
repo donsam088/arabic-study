@@ -6,7 +6,7 @@ const P=(()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){retu
 P.days=P.days||{};P.files=P.files||{};P.xp=P.xp||0;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}};
 const D=id=>P.days[id]=P.days[id]||{learn:false,quiz:0,code:{},build:false};
-const addXP=n=>{const o=P.xp;P.xp+=n;save();FUN.markActive();FUN.gain(o,P.xp)};
+const addXP=n=>{const o=P.xp;P.xp+=n;save();FUN.markActive();FUN.gain(o,P.xp);FUN.farmSync&&FUN.farmSync()};
 const ALL=WEEKS.flatMap(w=>w.days);
 
 /* ---------------- Python engine ---------------- */
@@ -23,10 +23,12 @@ async function runPy(code,inputs){
   py.setStdin({stdin:()=>{asked++;if(asked>200)return null;let v;
     if(q){v=q.length?q.shift():""}else{const last=out.split("\n").pop();v=window.prompt(last||"Type your answer:","");if(v===null)v=""}
     out+=v+"\n";return v}});
-  const ns=py.globals.get("dict")();let err=null,vars={};
+  const ns=py.globals.get("dict")();let err=null,vars={},codes=[];
+  try{ns.set("_rio_codes",py.toPy([]));py.runPython("def redeem(code):\n    _rio_codes.append(str(code))\n    print('🔑 Sending code to Rio: ' + str(code))",{globals:ns})}catch(e){}
   try{await py.runPythonAsync(code,{globals:ns})}catch(e){err=friendly(String(e.message||e))}
   try{if(!PY._vars)PY._vars=py.runPython(VARS_PY);vars=JSON.parse(PY._vars(ns))}catch(e){}
-  ns.destroy();return{out:out.replace(/\n$/,""),err,vars}}
+  try{codes=ns.get("_rio_codes").toJs()}catch(e){}
+  ns.destroy();return{out:out.replace(/\n$/,""),err,vars,codes}}
 const VARS_PY=`
 import json
 def _vars(ns):
@@ -55,7 +57,7 @@ function errHTML(e){return`<div class="err">🐞 <b>${e.type}</b>${e.line?` on l
 function home(){
 
   app.innerHTML=`<header><h1>🦜 Rio Code <small class="s" style="font-size:14px">Garage AI Tycoon</small></h1></header>
-  ${rigCard()}${FUN.mailbox()}
+  ${rigCard()}${FUN.mailbox()}${FUN.farm()}
   <div class="card"><h3>🧑‍✈️ You are a co-pilot!</h3><div class="task">You're testing a brand-new app. Found a bug? Got an idea? Tap <b>💬 Co-pilot</b> (bottom right) and send it to Dad. It flies straight to Rio, and Rio answers in the mailbox. Good ideas get built, with your name in <b>What's new</b>! (+15 XP each)</div>
    <div style="margin-top:10px"><b>🗳️ Vote: what should this app be called?</b></div><div class="votes">${FUN.NAMES.map(n=>`<button data-v="${esc(n)}" class="${P.vote===n?"on":""}">${esc(n)}</button>`).join("")}</div>
    <small class="s" style="color:var(--soft)">Got a better name? Send it with 💬 Co-pilot!</small>
@@ -63,12 +65,13 @@ function home(){
   <div class="card"><div class="who"><span>👤 Coder:</span><input id="nm" placeholder="Your name" value="${esc(P.name||"")}" autocapitalize="words">
    <button class="toggle ${P.captain?"on":""}" id="cap">⭐ Captain mode ${P.captain?"ON":"off"}</button></div>
    <small class="s">Captain mode shows the harder ⭐ challenges first. Great for whoever is teaching!</small></div>
-  ${WEEKS.map(w=>`<h2 style="margin:18px 0 4px">Week ${w.n}: ${esc(w.title)}</h2>`+w.days.map(d=>{const i=ALL.indexOf(d),st=dayStatus(d);return`<button class="day" data-id="${d.id}"><span class="e">${d.emoji}</span><span class="t"><b>Day ${i+1} · ${esc(d.title)}</b><small class="s">${esc(d.goal)}</small>
+  ${WEEKS.map(w=>`<h2 style="margin:18px 0 4px">Week ${w.n}: ${esc(w.title)} ${FUN.genBar(w)}</h2>`+w.days.map(d=>{const i=ALL.indexOf(d),st=dayStatus(d);return`<button class="day" data-id="${d.id}"><span class="e">${d.emoji}</span><span class="t"><b>Day ${i+1} · ${esc(d.title)}</b><small class="s">${esc(d.goal)}</small>
    <span class="chips"><span class="chip" style="background:#2b2410;color:var(--gold)">📘 Online Python ch.${d.ch}</span>${st.parts.map(p=>`<span class="chip ${p.ok?"ok":""}">${p.ok?"✓ ":""}${p.label}</span>`).join("")}</span><span class="bar"><i style="width:${Math.round(st.pct*100)}%"></i></span></span></button>`}).join("")).join("")}
+  ${FUN.bugdex()}
   <button class="day" id="play"><span class="e">🧪</span><span class="t"><b>Free code</b><small class="s">Your own Python playground, like Online Python</small></span></button>
   ${COMING.map(c=>`<div class="soon"><b>${c.n===2?"Coming next":"Week "+c.n}: ${esc(c.title)}</b> <span class="pill">coming soon</span><br><small class="s">${esc(c.bits)}</small></div>`).join("")}
   <p class="s" style="color:var(--soft);font-size:14px;margin-top:16px">Plan: about 90 minutes a day: 20 min Learn + Quiz, 40 min Code, 30 min Build. Progress is saved on this iPad.</p>`;
-  $("#nm").onchange=e=>{P.name=e.target.value.trim();save();home()};$("#mute").onclick=()=>{P.mute=!P.mute;save();home()};setTimeout(FUN.markRead,4000);if(!home._f){home._f=1;FUN.fetchMail().then(ch=>{home._f=0;if(ch&&!document.querySelector(".tabs"))home()})}document.querySelectorAll(".votes button").forEach(x=>x.onclick=()=>{P.vote=x.dataset.v;save();FUN.sound("pass");home()});
+  $("#nm").onchange=e=>{P.name=e.target.value.trim();save();home()};$("#mute").onclick=()=>{P.mute=!P.mute;save();home()};setTimeout(FUN.markRead,4000);document.querySelectorAll("[data-ship]").forEach(b=>b.onclick=()=>FUN.ship(+b.dataset.ship));if(!home._f&&Date.now()-(home._t||0)>20000){home._f=1;home._t=Date.now();FUN.fetchMail().then(ch=>{home._f=0;if(ch&&!document.querySelector(".tabs")&&!document.querySelector(".modal"))home()})}document.querySelectorAll(".votes button").forEach(x=>x.onclick=()=>{P.vote=x.dataset.v;save();FUN.sound("pass");home()});
   $("#cap").onclick=()=>{P.captain=!P.captain;save();home()};
   document.querySelectorAll(".day[data-id]").forEach(b=>b.onclick=()=>day(b.dataset.id,"learn"));
   $("#play").onclick=playground;
@@ -76,10 +79,10 @@ function home(){
 }
 function rigCard(){const lv=FUN.level(P.xp),nx=FUN.LV[lv+1],cur=FUN.LV[lv],rig=FUN.rig(P.xp),st=FUN.streak();
   const pct=nx?Math.round((P.xp-cur.xp)/(nx.xp-cur.xp)*100):100;
-  const msg=!P.name?"Hi! I'm Rio 🦜 Type your name below, then start Day 1!":nx?`Hey ${esc(P.name)}! Earn <b>${nx.xp-P.xp} XP</b> to unlock the <b>${nx.icon} ${nx.name}</b>!`:`${esc(P.name)}, your rig is MAXED OUT! 🏆`;
-  return`<div class="rigcard">${FUN.say("happy",msg)}${FUN.garage(Object.assign({on:P.xp>0,tf:[0,6,12,40][rig.gpu],ai:P.name?P.name+"'s AI":""},rig),{noStats:true})}
+  const msg=!P.name?"Hi! I'm Rio 🦜 Type your name below, then start Day 1!":nx?`Hey ${esc(P.name)}! <b>${nx.xp-P.xp} XP</b> more to unlock the <b>${nx.name}</b>!`:`${esc(P.name)}, your rig is MAXED OUT! 🏆`;
+  return`<div class="rigcard"><div class="hero2">${FUN.say("happy",msg)}${FUN.garage(Object.assign({on:P.xp>0,tf:[0,6,12,40][rig.gpu],ai:FUN.aiName()},rig),{noStats:true})}</div>
    <div class="lvl"><span class="badge">LV ${lv}</span><span class="bar"><i style="width:${pct}%"></i></span><span class="pill">⚡ ${P.xp} XP</span>${st?`<span class="pill">🔥 ${st}-day streak</span>`:""}<button class="toggle" id="mute">${P.mute?"🔇":"🔊"}</button></div>
-   <div class="coll">${FUN.LV.slice(1).map((l,k)=>`<span class="${P.xp>=l.xp?"":"lock"}" title="${l.xp} XP">${l.icon} ${l.name}</span>`).join("")}</div></div>`}
+   <div class="coll2">${FUN.LV.slice(1).map(l=>{const im=FUN.PART_IMG[l.name],got=P.xp>=l.xp;return`<div class="ct ${got?"":"lock"}">${im?`<img src="img/${im}" alt="">`:`<div style="font-size:34px">${l.icon}</div>`}<b>${got?esc(l.name):"🔒 "+l.xp+" XP"}</b></div>`}).join("")}</div></div>`}
 function dayStatus(d){const s=D(d.id);const core=d.code.filter(c=>!c.captain);const cd=core.filter(c=>s.code[c.id]).length;
   const parts=[{label:"Learn",ok:s.learn},{label:`Quiz ${s.quiz}/${d.quiz.length}`,ok:s.quiz>=Math.ceil(d.quiz.length*.75)},{label:`Code ${cd}/${core.length}`,ok:cd===core.length},{label:"Build",ok:s.build}];
   const cap=d.code.filter(c=>c.captain);if(cap.some(c=>s.code[c.id]))parts.push({label:"⭐ Captain",ok:true});
@@ -149,18 +152,22 @@ function runner(box,getCode,opts){
   const res=box.querySelector('[data-a="res"]'),ld=box.querySelector('[data-a="ld"]');
   const busy=t=>{ld.textContent=t||"";box.querySelectorAll("button").forEach(b=>b.disabled=!!t)};
   const pyMsg=()=>PY?"Running…":"Starting Python… (the first time takes about 20 seconds)";
-  box.querySelector('[data-a="run"]').onclick=async()=>{busy(pyMsg());try{const r=await runPy(getCode(),null);res.innerHTML=`<div class="outl">Output:</div><pre class="out">${esc(r.out)||"<i style='opacity:.5'>(nothing printed)</i>"}</pre>${r.err?errHTML(r.err):""}${FUN.varBoxes(r.vars,box._prev)}`;box._prev=r.vars;
+  box.querySelector('[data-a="run"]').onclick=async()=>{busy(pyMsg());try{const r=await runPy(getCode(),null);res.innerHTML=`<div class="outl">Output:</div><pre class="out">${esc(r.out)||"<i style='opacity:.5'>(nothing printed)</i>"}</pre>${r.err?FUN.monster(r.err.type)+errHTML(r.err):""}${FUN.varBoxes(r.vars,box._prev)}`;box._prev=r.vars;
+      if(r.err)box._bug=r.err.type;else if(box._bug&&box._bug!=="Logic"){FUN.defeat(box._bug);box._bug=null}
+      if(r.codes&&r.codes.length&&!r.err)FUN.redeem(r.codes);
       if(r.err){FUN.sound("bad");box.closest(".card")&&box.closest(".card").classList.add("shake");setTimeout(()=>box.closest(".card")&&box.closest(".card").classList.remove("shake"),450)}else FUN.sound("click");
       if(opts.onVars)opts.onVars(r.vars)}catch(e){res.innerHTML=`<div class="err">Python couldn't start. Check the internet and try again.</div>`}busy()};
   if(opts.tests)box.querySelector('[data-a="check"]').onclick=async()=>{busy(pyMsg());const code=getCode();let html="",pass=true;
     try{
       for(const m of opts.must||[]){if(!new RegExp(m).test(code.replace(/#.*$/gm,""))){pass=false;html+=`<div>❌ Your code should use <code>${esc(m.replace(/\\/g,"").replace(/\|.*$/,""))}</code></div>`}}
-      for(const [ti,t] of opts.tests.entries()){const r=await runPy(code,t.inputs||[]);const outs=r.out;
+      var lastErr=null;for(const [ti,t] of opts.tests.entries()){const r=await runPy(code,t.inputs||[]);const outs=r.out;if(r.err)lastErr=r.err;
         const ok=!r.err&&t.expect.every(x=>new RegExp(x,"m").test(outs));if(!ok)pass=false;
         html+=`<div>${ok?"✅":"❌"} Test ${ti+1}${t.inputs&&t.inputs.length?` <small class="s">(typing: ${t.inputs.map(esc).join(", ")})</small>`:""}</div>`;
         if(!ok){html+=`<pre class="out">${esc(outs)||"(nothing printed)"}</pre>${r.err?errHTML(r.err):`<small class="s">Should show: <code>${t.expect.map(x=>esc(x.replace(/\\(.)/g,"$1").replace(/[\^$]/g,""))).join("</code> and <code>")}</code></small>`}`;break}}
     }catch(e){html=`<div class="err">Python couldn't start. Check the internet and try again.</div>`;pass=false}
-    res.innerHTML=`<div class="tests">${html}</div>${pass?FUN.say("celebrate","🎉 All tests passed! "+FUN.pick(FUN.PRAISE)):FUN.say("thinking",FUN.pick(FUN.OOPS))}`;busy();
+    const mon=!pass&&!/couldn't start/.test(html)?FUN.monster(lastErr?lastErr.type:"Logic"):"";if(!pass&&mon)box._bug=lastErr?lastErr.type:"Logic";
+    if(pass&&box._bug){FUN.defeat(box._bug);box._bug=null}
+    res.innerHTML=mon+`<div class="tests">${html}</div>${pass?FUN.say("celebrate","🎉 All tests passed! "+FUN.pick(FUN.PRAISE)):FUN.say("thinking",FUN.pick(FUN.OOPS))}`;busy();
     const cd=box.closest(".card");if(pass){FUN.sound("pass");FUN.confetti()}else{FUN.sound("bad");if(cd){cd.classList.add("shake");setTimeout(()=>cd.classList.remove("shake"),450)}}
     if(pass&&opts.onPass)opts.onPass()};
 }
