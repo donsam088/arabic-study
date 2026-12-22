@@ -132,3 +132,37 @@ FUN.css=`
 .combo{color:var(--gold);font-weight:800}
 `;
 document.head.insertAdjacentHTML("beforeend",`<style>${FUN.css}</style>`);
+
+/* ---------- Co-pilot feedback: kids suggest changes, sent to Dad via the share sheet ---------- */
+FUN.where=()=>{const h=document.querySelector("header h1");const tab=document.querySelector(".tabs button.on");return (h?h.textContent.trim():"Home")+(tab?" › "+tab.textContent.trim():"")};
+FUN.NAMES=["Rio Code","Code Garage","PyRig","Byte Garage"];
+FUN.feedback=(preType)=>{const m=document.createElement("div");m.className="modal";const where=FUN.where();
+  const types=[["🐞","Bug","Something is broken"],["💡","Idea","Add or change something"],["😕","Confusing","I didn't understand"],["❤️","Love it","This part is awesome"]];
+  m.innerHTML=`<div class="mbox pop" style="text-align:left;max-width:460px">${FUN.say("happy","Co-pilot report! What should we change? 🛠️")}
+   <div class="fbt">${types.map(([e,n,d],i)=>`<button class="ft ${(preType||"Idea")===n?"on":""}" data-n="${n}"><span style="font-size:22px">${e}</span><b>${n}</b><small>${d}</small></button>`).join("")}</div>
+   <textarea id="fbx" class="ed" style="min-height:110px;font-family:inherit" placeholder="Tell us exactly what to change, e.g. 'Make the GPU fans spin faster when it's hot'"></textarea>
+   <small class="s" style="color:var(--soft)">📍 ${esc(where)} · from ${esc(P.name||"a co-pilot")}</small>
+   <div class="row"><button class="alt" id="fbc">Cancel</button><button class="go" id="fbs">📤 Send to Dad</button></div><div id="fbm"></div></div>`;
+  document.body.appendChild(m);let type=preType||"Idea";
+  m.querySelectorAll(".ft").forEach(b=>b.onclick=()=>{m.querySelectorAll(".ft").forEach(x=>x.classList.remove("on"));b.classList.add("on");type=b.dataset.n});
+  m.querySelector("#fbc").onclick=()=>m.remove();
+  m.querySelector("#fbs").onclick=async()=>{const t=m.querySelector("#fbx").value.trim(),msg=m.querySelector("#fbm");if(!t){msg.innerHTML='<div class="fb no">Write your idea first ✍️</div>';return}
+    const rep=`🛠️ Rio Code co-pilot report\nType: ${type}\nFrom: ${P.name||"?"}\nWhere: ${where}\n${P.vote?"Name vote: "+P.vote+"\n":""}\n${t}`;
+    P.ideas=P.ideas||[];P.ideas.push({type,t,where,at:Date.now()});save();
+    let sent=false;try{if(navigator.share){await navigator.share({title:"Rio Code co-pilot report",text:rep});sent=true}}catch(e){if(e&&e.name==="AbortError"){msg.innerHTML='<div class="fb no">Not sent. Tap Send again when ready.</div>';return}}
+    if(!sent){try{await navigator.clipboard.writeText(rep);msg.innerHTML='<div class="fb ok">Copied ✓ Paste it in WhatsApp to Dad.</div>'}catch(e){msg.innerHTML=`<pre class="out">${esc(rep)}</pre>`}}
+    const n=P.ideas.length;if(n<=10)addXP(15);FUN.sound("pass");if(sent){m.remove();FUN.confetti(50)}};
+};
+FUN.css2=`.fab{position:fixed;right:16px;bottom:18px;z-index:50;background:var(--gold);color:#3a2a00;font-weight:800;border-radius:30px;padding:12px 18px;box-shadow:0 6px 20px rgba(0,0,0,.4)}
+.fbt{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.ft{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:8px;text-align:left;display:flex;flex-direction:column}.ft small{color:var(--soft);font-size:12px}.ft.on{border-color:var(--gold);background:#2b2410}
+.votes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.votes button{background:var(--card);border:2px solid var(--line);padding:12px;font-weight:800;font-size:17px}.votes button.on{border-color:var(--acc);background:#14513f}
+.news li{margin:4px 0}`;
+document.head.insertAdjacentHTML("beforeend",`<style>${FUN.css2}</style>`);
+/* floating button on every screen */
+document.addEventListener("DOMContentLoaded",()=>{});
+(function(){const b=document.createElement("button");b.className="fab";b.textContent="💬 Co-pilot";b.onclick=()=>FUN.feedback();document.body.appendChild(b)})();
+/* What's new: credits co-pilots by name. Add new entries at the top. */
+FUN.NEWS=[
+ {d:"22 Dec",t:"💬 Co-pilot button: send your bugs and ideas to Dad",by:""},
+ {d:"22 Dec",t:"🖥️ Live garage, 📦 variable boxes, 🎁 rig rewards, 🦜 Rio",by:""},
+ {d:"22 Dec",t:"📘 Lessons now follow the Online Python chapters",by:""}];
