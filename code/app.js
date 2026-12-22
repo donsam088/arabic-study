@@ -55,7 +55,7 @@ function errHTML(e){return`<div class="err">🐞 <b>${e.type}</b>${e.line?` on l
 function home(){
 
   app.innerHTML=`<header><h1>🦜 Rio Code <small class="s" style="font-size:14px">Garage AI Tycoon</small></h1></header>
-  ${rigCard()}
+  ${rigCard()}${FUN.mailbox()}
   <div class="card"><h3>🧑‍✈️ You are a co-pilot!</h3><div class="task">You're testing a brand-new app. Found a bug? Got an idea? Tap <b>💬 Co-pilot</b> (bottom right) and send it to Dad. Good ideas get built, with your name in <b>What's new</b>! (+15 XP each)</div>
    <div style="margin-top:10px"><b>🗳️ Vote: what should this app be called?</b></div><div class="votes">${FUN.NAMES.map(n=>`<button data-v="${esc(n)}" class="${P.vote===n?"on":""}">${esc(n)}</button>`).join("")}</div>
    <small class="s" style="color:var(--soft)">Got a better name? Send it with 💬 Co-pilot!</small>
@@ -68,7 +68,7 @@ function home(){
   <button class="day" id="play"><span class="e">🧪</span><span class="t"><b>Free code</b><small class="s">Your own Python playground, like Online Python</small></span></button>
   ${COMING.map(c=>`<div class="soon"><b>${c.n===2?"Coming next":"Week "+c.n}: ${esc(c.title)}</b> <span class="pill">coming soon</span><br><small class="s">${esc(c.bits)}</small></div>`).join("")}
   <p class="s" style="color:var(--soft);font-size:14px;margin-top:16px">Plan: about 90 minutes a day: 20 min Learn + Quiz, 40 min Code, 30 min Build. Progress is saved on this iPad.</p>`;
-  $("#nm").onchange=e=>{P.name=e.target.value.trim();save();home()};$("#mute").onclick=()=>{P.mute=!P.mute;save();home()};document.querySelectorAll(".votes button").forEach(x=>x.onclick=()=>{P.vote=x.dataset.v;save();FUN.sound("pass");home()});
+  $("#nm").onchange=e=>{P.name=e.target.value.trim();save();home()};$("#mute").onclick=()=>{P.mute=!P.mute;save();home()};setTimeout(FUN.markRead,4000);document.querySelectorAll(".votes button").forEach(x=>x.onclick=()=>{P.vote=x.dataset.v;save();FUN.sound("pass");home()});
   $("#cap").onclick=()=>{P.captain=!P.captain;save();home()};
   document.querySelectorAll(".day[data-id]").forEach(b=>b.onclick=()=>day(b.dataset.id,"learn"));
   $("#play").onclick=playground;
@@ -144,7 +144,8 @@ function wireEditor(id,onChange){
 }
 function runner(box,getCode,opts){
   /* opts: {tests,must,onPass} */
-  box.innerHTML=`<div class="row" style="justify-content:flex-start"><button class="go" data-a="run">▶ Run</button>${opts.tests?`<button class="alt" data-a="check">✅ Check my code</button>`:""}<span class="loading" data-a="ld"></span></div><div data-a="res"></div>`;
+  box.innerHTML=`<div class="row" style="justify-content:flex-start"><button class="go" data-a="run">▶ Run</button>${opts.tests?`<button class="alt" data-a="check">✅ Check my code</button>`:""}<button class="alt" data-a="share">🔗 Send my code</button><span class="loading" data-a="ld"></span></div><div data-a="res"></div>`;
+  box.querySelector('[data-a="share"]').onclick=async()=>{const r=await FUN.shareCode(getCode(),FUN.where());box.querySelector('[data-a="ld"]').textContent=r};
   const res=box.querySelector('[data-a="res"]'),ld=box.querySelector('[data-a="ld"]');
   const busy=t=>{ld.textContent=t||"";box.querySelectorAll("button").forEach(b=>b.disabled=!!t)};
   const pyMsg=()=>PY?"Running…":"Starting Python… (the first time takes about 20 seconds)";
@@ -186,11 +187,13 @@ function buildTab(d){
   runner($("#rnT"),()=>$("#edT").value,{tests:b.tests,must:b.must,onPass:()=>{if(!s.build){s.build=true;addXP(50)}},onVars:v=>{const old=FUN.fromVars(P.lastVars||{}).money;P.lastVars=v;save();$("#gar").innerHTML=FUN.garage(FUN.fromVars(v));FUN.countUp($("#gar"),typeof old==="number"?old:null)}});
   $("#hT").onclick=()=>$("#hnT").innerHTML=`<div class="hint">💡 Something like this (make it your own!):<pre class="ex" style="margin:6px 0 0">${esc(b.hint)}</pre></div>`;
 }
-function playground(fromDay){
+function playground(fromDay,inc){
   if(P.files.play==null)P.files.play='print("Hello from Rio Code!")\n';
+  if(inc){P.files.playOld=P.files.play;P.files.play=inc.code;save()}
   app.innerHTML=`<header><button class="back" id="bk">‹ ${fromDay?"Back":"Home"}</button><h1>🧪 Free code</h1></header>
-  <div class="card"><div class="task">Write any Python you like and press ▶ Run. If your code uses <code>input()</code>, a box will pop up for your answer.</div>${editorHTML("edP",P.files.play)}<div id="rnP"></div></div><div class="card"><h3>🖥️ Garage</h3><div id="garP">${FUN.garage(FUN.fromVars({}))}</div></div>`;
+  ${inc?FUN.say("happy",`📨 <b>${esc(inc.from)}</b> sent you this code! Press ▶ Run to try it.`):""}<div class="card"><div class="task">Write any Python you like and press ▶ Run. If your code uses <code>input()</code>, a box will pop up for your answer.</div>${editorHTML("edP",P.files.play)}<div id="rnP"></div></div><div class="card"><h3>🖥️ Garage</h3><div id="garP">${FUN.garage(FUN.fromVars({}))}</div></div>`;
   $("#bk").onclick=()=>fromDay?day(fromDay,"learn"):home();
   wireEditor("edP",v=>{P.files.play=v;save()});runner($("#rnP"),()=>$("#edP").value,{onVars:v=>{$("#garP").innerHTML=FUN.garage(FUN.fromVars(v))}});
 }
-home();
+{const inc=FUN.incoming();if(inc)playground(null,inc);else home()}
+window.addEventListener("hashchange",()=>{const inc=FUN.incoming();if(inc)playground(null,inc)});

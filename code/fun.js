@@ -166,3 +166,28 @@ FUN.NEWS=[
  {d:"22 Dec",t:"💬 Co-pilot button: send your bugs and ideas to Dad",by:""},
  {d:"22 Dec",t:"🖥️ Live garage, 📦 variable boxes, 🎁 rig rewards, 🦜 Rio",by:""},
  {d:"22 Dec",t:"📘 Lessons now follow the Online Python chapters",by:""}];
+
+/* ---------- Rio's mailbox: replies from Claude/Rio to the co-pilots (updated with each release) ---------- */
+FUN.MAIL=[
+ {id:"m1",to:"all",d:"22 Dec",t:"Welcome, co-pilots! 🧑‍✈️ You two are the first testers of this app. Try every button, break things, and tell me with 💬 Co-pilot. I read every report and I'll answer right here in my mailbox. Let's build the best coding game ever! — Rio 🦜"},
+ {id:"m2",to:"all",d:"22 Dec",t:"Co-op tip 🎥: on FaceTime, take turns. One is the Pilot (types the code), the other is the Navigator (spots bugs and gives ideas). Swap every 10 minutes. That's how real coders work together!"}
+];
+FUN.myMail=()=>FUN.MAIL.filter(m=>m.to==="all"||(P.name&&m.to.toLowerCase()===P.name.toLowerCase()));
+FUN.unread=()=>FUN.myMail().filter(m=>!(P.read||[]).includes(m.id)).length;
+FUN.mailbox=()=>{const ms=FUN.myMail().slice().reverse(),u=FUN.unread();
+  return`<div class="card mail"><h3>📬 Rio's mailbox ${u?`<span class="newb">${u} new</span>`:""}</h3>
+  ${ms.map(m=>`<div class="msg ${(P.read||[]).includes(m.id)?"":"unread"}">${FUN.rio("happy",36)}<div><small class="s">${esc(m.d)}${m.to!=="all"?" · for "+esc(m.to):""}</small><div>${esc(m.t)}</div></div></div>`).join("")}</div>`};
+FUN.markRead=()=>{P.read=Array.from(new Set([...(P.read||[]),...FUN.myMail().map(m=>m.id)]));save()};
+
+/* ---------- Send my code: a link that opens the code in the friend's Free code ---------- */
+FUN.b64e=s=>btoa(unescape(encodeURIComponent(s))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+FUN.b64d=s=>decodeURIComponent(escape(atob(s.replace(/-/g,"+").replace(/_/g,"/"))));
+FUN.shareCode=async(code,label)=>{const url=location.origin+location.pathname+"#from="+encodeURIComponent(P.name||"a friend")+"&code="+FUN.b64e(code);
+  const text=`${P.name||"Your friend"} sent you code${label?" ("+label+")":""} in Rio Code 🦜 Tap to open:`;
+  try{if(navigator.share){await navigator.share({title:"Rio Code: my code",text,url});return"Sent ✓"}}catch(e){if(e&&e.name==="AbortError")return"Not sent"}
+  try{await navigator.clipboard.writeText(text+" "+url);return"Link copied ✓ Paste it to your friend"}catch(e){return url}};
+FUN.incoming=()=>{const h=new URLSearchParams(location.hash.slice(1));const c=h.get("code");if(!c)return null;let code="";try{code=FUN.b64d(c)}catch(e){return null}
+  history.replaceState(null,"",location.pathname);return{from:h.get("from")||"a friend",code}};
+FUN.css3=`.mail .msg{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line)}.mail .msg.unread>div{font-weight:700}
+.newb{background:var(--bad);color:#fff;border-radius:12px;padding:1px 8px;font-size:13px;vertical-align:middle}`;
+document.head.insertAdjacentHTML("beforeend",`<style>${FUN.css3}</style>`);
